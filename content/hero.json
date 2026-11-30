@@ -1,5 +1,15 @@
 [
   {
+    "id": 1,
+    "image": "/assets/imgs/main-slider/image-1.jpg",
+    "eyebrow": "Welcome to BSSFC",
+    "heading": "BANGALORE SUPER STRIKERS SOCCER SCHOOL",
+    "body": "Nurturing champions across India with professional coaching, state-of-the-art facilities, and comprehensive grassroots development for players aged 5 to 25.",
+    "cta": { "label": "Academy Training", "href": "/academy_training" },
+    "active": true,
+    "objectPosition": "object-cover object-[center_top] sm:object-[center_12%]"
+  },
+  {
     "id": "ad-tournament-2026",
     "image": "/assets/imgs/banner/youth-tournament-2026.jpg",
     "eyebrow": "TOURNAMENT ALERT • 12TH DEC 2026",
@@ -16,16 +26,6 @@
     "isAd": true,
     "active": true,
     "objectPosition": "object-cover object-[center_top]"
-  },
-  {
-    "id": 1,
-    "image": "/assets/imgs/main-slider/image-1.jpg",
-    "eyebrow": "Welcome to BSSFC",
-    "heading": "BANGALORE SUPER STRIKERS SOCCER SCHOOL",
-    "body": "Nurturing champions across India with professional coaching, state-of-the-art facilities, and comprehensive grassroots development for players aged 5 to 25.",
-    "cta": { "label": "Academy Training", "href": "/academy_training" },
-    "active": true,
-    "objectPosition": "object-cover object-[center_top] sm:object-[center_12%]"
   },
   {
     "id": 2,
