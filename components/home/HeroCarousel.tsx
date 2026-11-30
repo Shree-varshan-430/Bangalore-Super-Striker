@@ -273,14 +273,14 @@ export default function HeroCarousel() {
                 </div>
               </div>
             ) : (
-              /* ================= REGULAR SLIDE: LOWER THIRD PLACEMENT (PLAYERS FULLY VISIBLE) ================= */
+              /* ================= REGULAR SLIDE: CLEAN TEXT ONLY (NO BACKGROUND CARD) ================= */
               <div
                 key={slide.id}
-                className="max-w-[660px] text-white bg-[#11123c]/85 backdrop-blur-md p-6 sm:p-7 rounded-3xl border border-white/10 shadow-2xl"
+                className="max-w-[700px] text-white"
                 style={{ animation: "heroFadeUp 0.5s ease forwards" }}
               >
                 {/* Eyebrow badge */}
-                <div className="inline-flex items-center gap-2 mb-2.5 px-3 py-1 rounded-full bg-[#11123c] border border-[#e9d319]/40 backdrop-blur-xs">
+                <div className="inline-flex items-center gap-2 mb-3.5 px-3 py-1 rounded-full bg-[#11123c]/90 border border-[#e9d319]/50 backdrop-blur-xs shadow-md">
                   <span
                     className="w-2 h-2 rounded-full bg-[#e9d319] shadow-[0_0_8px_#e9d319] animate-pulse"
                     aria-hidden
@@ -291,29 +291,29 @@ export default function HeroCarousel() {
                 </div>
 
                 {/* H1 Main Hero Heading */}
-                <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-white leading-tight mb-2.5 drop-shadow-md">
+                <h1 className="font-display text-2xl sm:text-4xl lg:text-[44px] font-black uppercase tracking-tight text-white leading-[1.12] mb-3.5 drop-shadow-xl">
                   {slide.heading}
                 </h1>
 
                 {/* Body copy */}
-                <p className="text-xs sm:text-sm text-white/90 leading-relaxed mb-5 max-w-[540px] font-sans">
+                <p className="text-xs sm:text-sm md:text-[15px] text-white/95 leading-relaxed mb-6 max-w-[560px] font-sans font-medium drop-shadow-md">
                   {slide.body}
                 </p>
 
                 {/* Action Buttons */}
-                <div className="flex items-center gap-3 flex-wrap">
+                <div className="flex items-center gap-3.5 flex-wrap">
                   <Link
-                    href={slide.cta?.href || "/programs"}
+                    href={slide.cta?.href || "/academy_training"}
                     className="btn-cyan text-xs sm:text-sm font-black shadow-lg hover:scale-105 transition-transform"
                   >
                     {slide.cta?.label || "Learn More"}
                   </Link>
 
                   <Link
-                    href="/programs"
-                    className="btn-outline text-xs sm:text-sm font-black hover:border-[#e9d319] hover:text-[#e9d319]"
+                    href={slide.cta?.href === "/programs" ? "/contact" : "/programs"}
+                    className="btn-outline text-xs sm:text-sm font-black hover:border-[#e9d319] hover:text-[#e9d319] transition-all"
                   >
-                    EXPLORE PROGRAMS
+                    {slide.cta?.href === "/programs" ? "CONTACT US" : "EXPLORE PROGRAMS"}
                   </Link>
                 </div>
               </div>
