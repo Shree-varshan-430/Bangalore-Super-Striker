@@ -1,11 +1,31 @@
 [
   {
+    "id": "ad-tournament-2026",
+    "image": "/assets/imgs/banner/youth-tournament-2026.jpg",
+    "eyebrow": "TOURNAMENT ALERT • 12TH DEC 2026",
+    "heading": "YOUTH FOOTBALL TOURNAMENT 2026",
+    "body": "Under 15 & Under 17 7-a-side League-cum-Knockout Championship at BSSFC Centre of Excellence. Cash prize, trophies & medals! Entry fee ₹1,199. Only 8 slots available — register before 5th Dec.",
+    "cta": {
+      "label": "REGISTER TEAM (₹1,199)",
+      "href": "https://wa.me/919655706282?text=Hello%20BSSFC,%20I%20want%20to%20register%20our%20team%20for%20the%20Youth%20Football%20Tournament%202026"
+    },
+    "secondaryCta": {
+      "label": "CALL: +91 9655706282",
+      "href": "tel:+919655706282"
+    },
+    "isAd": true,
+    "active": true,
+    "objectPosition": "object-cover object-[center_top]"
+  },
+  {
     "id": 1,
     "image": "/assets/imgs/main-slider/image-1.jpg",
     "eyebrow": "Welcome to BSSFC",
     "heading": "BANGALORE SUPER STRIKERS SOCCER SCHOOL",
     "body": "Nurturing champions across India with professional coaching, state-of-the-art facilities, and comprehensive grassroots development for players aged 5 to 25.",
-    "cta": { "label": "Academy Training", "href": "/academy_training" }
+    "cta": { "label": "Academy Training", "href": "/academy_training" },
+    "active": true,
+    "objectPosition": "object-cover object-[center_top] sm:object-[center_12%]"
   },
   {
     "id": 2,
@@ -13,7 +33,9 @@
     "eyebrow": "We Are BSSFC",
     "heading": "GET TRAINED UNDER CERTIFIED COACHES TO BE A SUCCESSFUL PLAYER",
     "body": "Our focus is to identify, engage, and train young talents to compete in State Level, KSFA Super Division, and National Level football tournaments.",
-    "cta": { "label": "Explore Programs", "href": "/programs" }
+    "cta": { "label": "Explore Programs", "href": "/programs" },
+    "active": true,
+    "objectPosition": "object-cover object-[center_top] sm:object-[center_15%]"
   },
   {
     "id": 3,
@@ -21,7 +43,9 @@
     "eyebrow": "Youth & Grassroots Pathways",
     "heading": "EMPOWERING YOUNG TALENT ON AND OFF THE PITCH",
     "body": "Building technical discipline, teamwork, mental agility, and physical stamina through structured age-wise training and authentic matchday exposure.",
-    "cta": { "label": "Academy Training", "href": "/academy_training" }
+    "cta": { "label": "Academy Training", "href": "/academy_training" },
+    "active": true,
+    "objectPosition": "object-cover object-[center_top] sm:object-[center_12%]"
   },
   {
     "id": 4,
@@ -29,7 +53,9 @@
     "eyebrow": "Pathway to Excellence",
     "heading": "COMPETE AT STATE & NATIONAL LEVEL FOOTBALL",
     "body": "From grassroots soccer schools to KSFA leagues and university scholarships, BSSFC provides a structured athletic pipeline for every dedicated player.",
-    "cta": { "label": "Our Achievements", "href": "/achievements" }
+    "cta": { "label": "Our Achievements", "href": "/achievements" },
+    "active": true,
+    "objectPosition": "object-cover object-[center_top] sm:object-[center_15%]"
   },
   {
     "id": 5,
@@ -37,7 +63,9 @@
     "eyebrow": "World-Class Coaching",
     "heading": "DEVELOPING SKILLS WITH LICENSED FOOTBALL COACHES",
     "body": "Experience progressive training methodologies led by experienced coaches focused on tactical acumen, biomechanics, and holistic player development.",
-    "cta": { "label": "Explore Programs", "href": "/programs" }
+    "cta": { "label": "Explore Programs", "href": "/programs" },
+    "active": true,
+    "objectPosition": "object-cover object-[center_top] sm:object-[center_15%]"
   },
   {
     "id": 6,
@@ -45,6 +73,8 @@
     "eyebrow": "Join The Strikers",
     "heading": "BANGALORE'S PREMIER FOOTBALL ACADEMY & CLUB",
     "body": "Join Bangalore Super Strikers FC to unlock your potential, train with passion, and embark on a rewarding journey towards football excellence.",
-    "cta": { "label": "Contact Us", "href": "/contact" }
+    "cta": { "label": "Contact Us", "href": "/contact" },
+    "active": true,
+    "objectPosition": "object-cover object-[center_top] sm:object-[center_15%]"
   }
 ]

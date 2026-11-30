@@ -39,9 +39,12 @@ import {
   Shirt,
   GraduationCap,
   Users,
+  Megaphone,
 } from "lucide-react";
 import PlayersManager, { PlayerRecord } from "@/components/admin/PlayersManager";
 import CoachesManager, { CoachRecord } from "@/components/admin/CoachesManager";
+import HeroBannersManager from "@/components/admin/HeroBannersManager";
+import { HeroSlideRecord } from "@/app/api/admin/hero/route";
 
 type TournamentItem = {
   id: number;
@@ -113,11 +116,12 @@ type VideoItem = {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"overview" | "results" | "news" | "achievements" | "players" | "coaches" | "gallery" | "videos" | "security">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "banners" | "results" | "news" | "achievements" | "players" | "coaches" | "gallery" | "videos" | "security">("overview");
   const [loading, setLoading] = useState(true);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Data states
+  const [heroSlides, setHeroSlides] = useState<HeroSlideRecord[]>([]);
   const [news, setNews] = useState<NewsItem[]>([]);
   const [fixtures, setFixtures] = useState<FixtureData | null>(null);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
@@ -268,7 +272,7 @@ export default function AdminDashboardPage() {
 
   const fetchAllData = async () => {
     try {
-      const [resNews, resFix, resGal, resVid, resAch, resPly, resCoa] = await Promise.all([
+      const [resNews, resFix, resGal, resVid, resAch, resPly, resCoa, resHero] = await Promise.all([
         fetch("/api/admin/news"),
         fetch("/api/admin/results"),
         fetch("/api/admin/gallery"),
@@ -276,8 +280,9 @@ export default function AdminDashboardPage() {
         fetch("/api/admin/achievements"),
         fetch("/api/admin/players"),
         fetch("/api/admin/coaches"),
+        fetch("/api/admin/hero"),
       ]);
-      const [dataNews, dataFix, dataGal, dataVid, dataAch, dataPly, dataCoa] = await Promise.all([
+      const [dataNews, dataFix, dataGal, dataVid, dataAch, dataPly, dataCoa, dataHero] = await Promise.all([
         resNews.json(),
         resFix.json(),
         resGal.json(),
@@ -285,6 +290,7 @@ export default function AdminDashboardPage() {
         resAch.json(),
         resPly.json(),
         resCoa.json(),
+        resHero.json(),
       ]);
       setNews(dataNews || []);
       setFixtures(dataFix || null);
@@ -293,6 +299,7 @@ export default function AdminDashboardPage() {
       setAchievements(dataAch || []);
       setPlayers(dataPly || []);
       setCoaches(dataCoa || []);
+      setHeroSlides(dataHero || []);
     } catch (err) {
       showStatus("Error loading data", "error");
     }
@@ -623,6 +630,23 @@ export default function AdminDashboardPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab("banners")}
+            className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-display font-black text-xs uppercase tracking-wider transition-all text-left cursor-pointer ${
+              activeTab === "banners"
+                ? "bg-[#1B4193] text-white shadow-md"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <Megaphone size={17} />
+              <span>Hero Ads &amp; Banners</span>
+            </div>
+            <span className="text-[10px] bg-[#e9d319] text-[#11123c] px-2 py-0.5 rounded font-black">
+              {heroSlides.length}
+            </span>
+          </button>
+
+          <button
             onClick={() => setActiveTab("results")}
             className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-display font-black text-xs uppercase tracking-wider transition-all text-left cursor-pointer ${
               activeTab === "results"
@@ -816,8 +840,37 @@ export default function AdminDashboardPage() {
                 </p>
               </div>
 
-              {/* 4 Interactive Quick Action Cards */}
+              {/* Interactive Quick Action Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* 0. Hero Advertisements & Banners Card */}
+                <div
+                  onClick={() => setActiveTab("banners")}
+                  className="bg-white p-6 rounded-2xl border-2 border-[#1B4193]/30 shadow-xs hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-11 h-11 rounded-xl bg-[#e9d319] text-[#11123c] flex items-center justify-center shadow-xs">
+                        <Megaphone size={22} />
+                      </div>
+                      <span className="text-[10px] font-black uppercase text-[#11123c] bg-[#e9d319] px-2.5 py-1 rounded-full">
+                        {heroSlides.length} Banners • Active Hero Ads
+                      </span>
+                    </div>
+                    <h3 className="font-display font-black text-lg uppercase text-[#11123c] mb-1 group-hover:text-[#1B4193] transition-colors">
+                      Hero Advertisements &amp; Banners
+                    </h3>
+                    <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+                      Upload upcoming tournament flyers, match advertisements, trial notices, or announcement banners. Appears directly on the homepage hero slider with custom action buttons.
+                    </p>
+                  </div>
+                  <div className="pt-4 border-t border-gray-150 flex items-center justify-between">
+                    <span className="text-xs font-black uppercase text-[#1B4193] flex items-center gap-1 group-hover:gap-2 transition-all">
+                      <span>Manage Hero Ads &amp; Banners</span>
+                      <ArrowRight size={14} />
+                    </span>
+                  </div>
+                </div>
+
                 {/* 1. Match Strip Card */}
                 <div
                   onClick={() => setActiveTab("results")}
@@ -1055,6 +1108,15 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
             </div>
+          )}
+
+          {/* ================= SECTION: HERO ADVERTISEMENTS & BANNERS ================= */}
+          {activeTab === "banners" && (
+            <HeroBannersManager
+              slides={heroSlides}
+              onRefresh={fetchAllData}
+              showStatus={showStatus}
+            />
           )}
 
           {/* ================= SECTION 1: MATCH STRIP (AFTER HERO) ================= */}
