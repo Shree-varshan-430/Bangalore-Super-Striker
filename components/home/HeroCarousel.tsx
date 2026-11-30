@@ -4,7 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useCallback } from "react";
 import initialHeroSlides from "@/content/hero.json";
-import { ArrowRight, ZoomIn } from "lucide-react";
+import {
+  Calendar,
+  MapPin,
+  Trophy,
+  PhoneCall,
+  MessageCircle,
+  AlertTriangle,
+  ZoomIn,
+  X,
+  Sparkles,
+} from "lucide-react";
 
 export interface HeroSlide {
   id: number | string;
@@ -29,6 +39,7 @@ export default function HeroCarousel() {
   const [slides, setSlides] = useState<HeroSlide[]>(initialHeroSlides as HeroSlide[]);
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [flyerModalOpen, setFlyerModalOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Fetch dynamic slides from admin API
@@ -62,20 +73,21 @@ export default function HeroCarousel() {
     setCurrent((c) => (c - 1 + totalSlides) % totalSlides);
   }, [totalSlides]);
 
-  // Auto-play
+  // Auto-play (paused when hovering or when lightbox is open)
   useEffect(() => {
-    if (paused) return;
-    timerRef.current = setTimeout(next, 6000);
+    if (paused || flyerModalOpen) return;
+    timerRef.current = setTimeout(next, 7000);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [current, paused, next]);
+  }, [current, paused, next, flyerModalOpen]);
 
   // Keyboard navigation
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") prev();
       if (e.key === "ArrowRight") next();
+      if (e.key === "Escape") setFlyerModalOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -84,172 +96,336 @@ export default function HeroCarousel() {
   const slide = slides[current] || slides[0] || initialHeroSlides[0];
 
   return (
-    <section
-      className="relative h-[92vh] min-h-[720px] sm:min-h-[800px] lg:min-h-[860px] xl:min-h-[920px] max-h-[1150px] overflow-hidden"
-      aria-roledescription="carousel"
-      aria-label="Hero banner"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      {/* Slides */}
-      {slides.map((s, idx) => {
-        const isCurrent = idx === current;
+    <>
+      <section
+        className="relative min-h-[740px] sm:min-h-[800px] lg:min-h-[860px] xl:min-h-[920px] max-h-[1150px] overflow-hidden bg-[#070b1e]"
+        aria-roledescription="carousel"
+        aria-label="Hero banner"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        {/* Slides Backgrounds */}
+        {slides.map((s, idx) => {
+          const isCurrent = idx === current;
 
-        return (
-          <div
-            key={s.id}
-            className={`absolute inset-0 transition-opacity duration-700 ${
-              isCurrent ? "opacity-100 z-0" : "opacity-0 -z-10 pointer-events-none"
-            } ${s.isAd ? "bg-[#001233]" : ""}`}
-            aria-hidden={!isCurrent}
-          >
-            {s.isAd ? (
-              /* Ad Banner Slide: 100% visible, clean poster with direct click link */
-              <Link
-                href={s.cta?.href || "/contact"}
-                className="relative block w-full h-full cursor-pointer group"
-                title={s.heading || "Click to Register"}
+          return (
+            <div
+              key={s.id}
+              className={`absolute inset-0 transition-opacity duration-700 ${
+                isCurrent ? "opacity-100 z-0" : "opacity-0 -z-10 pointer-events-none"
+              }`}
+              aria-hidden={!isCurrent}
+            >
+              {s.isAd ? (
+                /* Stadium Backdrop for Advertisements */
+                <div className="absolute inset-0 bg-[#00102b] overflow-hidden">
+                  {/* Subtle stadium floodlight glows */}
+                  <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 blur-[120px] pointer-events-none" />
+                  <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#e9d319]/10 blur-[140px] pointer-events-none" />
+                  {/* Blended background pattern */}
+                  <div
+                    className="absolute inset-0 opacity-15 bg-cover bg-center mix-blend-overlay"
+                    style={{ backgroundImage: `url(${s.image})` }}
+                  />
+                </div>
+              ) : (
+                /* Regular Hero Slide Background Image */
+                <>
+                  <Image
+                    src={s.image}
+                    alt={s.heading}
+                    fill
+                    className={`object-cover transition-transform duration-1000 ${
+                      s.objectPosition || "object-[center_top] sm:object-[center_12%]"
+                    }`}
+                    priority={idx === 0}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    sizes="100vw"
+                  />
+                  {/* Dark gradient overlay for regular text readability */}
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-[#11123c] via-[#11123c]/45 to-black/35"
+                    aria-hidden
+                  />
+                </>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Content Layer */}
+        <div className="relative z-10 h-full flex flex-col justify-center pt-[115px] sm:pt-[135px] lg:pt-[145px] pb-24 sm:pb-28">
+          <div className="container-site max-w-7xl mx-auto px-4 sm:px-6">
+            {slide.isAd ? (
+              /* ================= OPTIMIZED AD SHOWCASE (100% UNCROPPED) ================= */
+              <div
+                key={slide.id}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
+                style={{ animation: "heroFadeUp 0.6s ease forwards" }}
               >
-                <Image
-                  src={s.image}
-                  alt={s.heading || "Advertisement"}
-                  fill
-                  className="object-contain sm:object-cover object-center"
-                  priority={idx === 0}
-                  loading={idx === 0 ? "eager" : "lazy"}
-                  sizes="100vw"
-                />
-              </Link>
+                {/* Left Column: Full Uncropped Poster Graphic */}
+                <div className="lg:col-span-7 flex justify-center">
+                  <div className="relative w-full max-w-[620px] aspect-[3/2] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.6)] border-2 border-[#e9d319]/40 bg-[#00102b] group">
+                    <Image
+                      src={slide.image}
+                      alt={slide.heading || "Tournament Poster"}
+                      fill
+                      className="object-contain transition-transform duration-500 group-hover:scale-102"
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 60vw"
+                    />
+
+                    {/* Quick zoom button overlay */}
+                    <button
+                      onClick={() => setFlyerModalOpen(true)}
+                      className="absolute top-3 right-3 bg-black/60 hover:bg-[#e9d319] text-white hover:text-[#11123c] p-2 rounded-xl backdrop-blur-md transition-colors cursor-pointer shadow-md"
+                      title="Expand Fullscreen Flyer"
+                    >
+                      <ZoomIn size={18} />
+                    </button>
+
+                    {/* Clickable link over banner */}
+                    <a
+                      href={slide.cta?.href || "/contact"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="absolute inset-0 z-0"
+                      aria-label="Register for Tournament"
+                    />
+                  </div>
+                </div>
+
+                {/* Right Column: High-Impact Registration & Details Card */}
+                <div className="lg:col-span-5 bg-[#11123c]/90 backdrop-blur-md p-6 sm:p-7 rounded-2xl border border-white/10 shadow-2xl text-white">
+                  {/* Top Badge */}
+                  <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full bg-[#e9d319] text-[#11123c] font-sans shadow-sm">
+                    <Trophy size={13} className="text-[#11123c]" />
+                    <span className="text-[11px] font-black uppercase tracking-wider">
+                      OFFICIAL TOURNAMENT • U15 &amp; U17
+                    </span>
+                  </div>
+
+                  <h2 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-white mb-2 leading-tight">
+                    {slide.heading || "YOUTH FOOTBALL TOURNAMENT 2026"}
+                  </h2>
+
+                  <p className="text-xs sm:text-[13px] text-white/80 font-sans leading-relaxed mb-5">
+                    {slide.body ||
+                      "7-a-side League-cum-Knockout Championship at BSSFC Centre of Excellence. Cash prize, trophies & medals! Only 8 slots available."}
+                  </p>
+
+                  {/* Highlights Grid */}
+                  <div className="grid grid-cols-2 gap-2.5 mb-5 text-xs font-sans">
+                    <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
+                      <div className="flex items-center gap-1.5 text-[#e9d319] font-bold text-[10px] uppercase mb-0.5">
+                        <Calendar size={12} />
+                        <span>Date</span>
+                      </div>
+                      <p className="font-bold text-white text-[11px]">12 Dec 2026 (Sat)</p>
+                    </div>
+
+                    <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
+                      <div className="flex items-center gap-1.5 text-[#e9d319] font-bold text-[10px] uppercase mb-0.5">
+                        <MapPin size={12} />
+                        <span>Venue</span>
+                      </div>
+                      <p className="font-bold text-white text-[11px] truncate">BSSFC Centre of Excellence</p>
+                    </div>
+
+                    <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
+                      <div className="flex items-center gap-1.5 text-[#e9d319] font-bold text-[10px] uppercase mb-0.5">
+                        <Trophy size={12} />
+                        <span>Entry Fee</span>
+                      </div>
+                      <p className="font-bold text-[#e9d319] text-[11px]">₹1,199 (₹599 Adv)</p>
+                    </div>
+
+                    <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
+                      <div className="flex items-center gap-1.5 text-rose-400 font-bold text-[10px] uppercase mb-0.5">
+                        <AlertTriangle size={12} />
+                        <span>Deadline</span>
+                      </div>
+                      <p className="font-bold text-rose-200 text-[11px]">5th December 2026</p>
+                    </div>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex flex-col sm:flex-row items-center gap-2.5">
+                    <a
+                      href={
+                        slide.cta?.href ||
+                        "https://wa.me/919655706282?text=Hello%20BSSFC,%20I%20want%20to%20register%20our%20team%20for%20the%20Youth%20Football%20Tournament%202026"
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-lg transition-transform hover:scale-102"
+                    >
+                      <MessageCircle size={16} />
+                      <span>Register on WhatsApp</span>
+                    </a>
+
+                    <a
+                      href="tel:+919655706282"
+                      className="w-full sm:w-auto py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase tracking-wider text-center flex items-center justify-center gap-1.5 border border-white/15 transition-colors"
+                    >
+                      <PhoneCall size={14} className="text-[#e9d319]" />
+                      <span>Call Organizer</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
             ) : (
-              /* Regular Hero Slide with background image */
-              <Image
-                src={s.image}
-                alt={s.heading}
-                fill
-                className={`object-cover transition-transform duration-1000 ${
-                  s.objectPosition || "object-[center_top] sm:object-[center_12%]"
-                }`}
-                priority={idx === 0}
-                loading={idx === 0 ? "eager" : "lazy"}
-                sizes="100vw"
-              />
+              /* ================= REGULAR SLIDE (FULL TYPOGRAPHY) ================= */
+              <div
+                key={slide.id}
+                className="max-w-[740px] text-white"
+                style={{ animation: "heroFadeUp 0.6s ease forwards" }}
+              >
+                {/* Eyebrow badge */}
+                <div className="inline-flex items-center gap-2 mb-3.5 px-3.5 py-1.5 rounded-full bg-[#11123c]/90 border border-[#e9d319]/50 backdrop-blur-md shadow-lg">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full bg-[#e9d319] shadow-[0_0_10px_#e9d319] animate-pulse"
+                    aria-hidden
+                  />
+                  <p className="text-xs sm:text-[13px] font-black uppercase tracking-[2.5px] text-[#e9d319] font-sans">
+                    {slide.eyebrow}
+                  </p>
+                </div>
+
+                {/* H1 Main Hero Heading */}
+                <h1 className="font-display text-2xl sm:text-4xl lg:text-[46px] font-black uppercase tracking-tight text-white leading-[1.12] mb-4 drop-shadow-xl">
+                  {slide.heading}
+                </h1>
+
+                {/* Body copy */}
+                <p className="text-xs sm:text-sm md:text-[15px] text-white/95 leading-relaxed mb-6 max-w-[580px] font-sans font-medium drop-shadow-md">
+                  {slide.body}
+                </p>
+
+                {/* Action Buttons */}
+                <div className="flex items-center gap-3.5 flex-wrap">
+                  <Link
+                    href={slide.cta?.href || "/programs"}
+                    className="btn-cyan text-xs sm:text-sm font-black shadow-lg hover:scale-105 transition-transform"
+                  >
+                    {slide.cta?.label || "Learn More"}
+                  </Link>
+
+                  <Link
+                    href="/programs"
+                    className="btn-outline text-xs sm:text-sm font-black hover:border-[#e9d319] hover:text-[#e9d319]"
+                  >
+                    EXPLORE PROGRAMS
+                  </Link>
+                </div>
+              </div>
             )}
           </div>
-        );
-      })}
-
-      {/* Dark gradient overlay — ONLY shown for regular text slides, DISABLED for ad banners */}
-      <div
-        className={`absolute inset-0 transition-opacity duration-700 pointer-events-none ${
-          slide.isAd
-            ? "opacity-0"
-            : "opacity-100 bg-gradient-to-t from-[#11123c] via-[#11123c]/45 to-black/35"
-        }`}
-        aria-hidden
-      />
-
-      {/* Slide Content */}
-      {slide.isAd ? (
-        /* AD BANNER: NO TEXT OVERLAY. Just a single sleek floating CTA button at bottom */
-        <div className="relative z-10 h-full flex flex-col justify-end pb-24 sm:pb-28 pointer-events-none">
-          <div className="container-site max-w-7xl mx-auto px-4 sm:px-6 flex justify-end items-center">
-            <Link
-              href={slide.cta?.href || "/contact"}
-              className="pointer-events-auto inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#e9d319] hover:bg-white text-[#11123c] font-black text-xs sm:text-sm uppercase tracking-wider shadow-2xl hover:scale-105 transition-all border border-black/10"
-            >
-              <span>{slide.cta?.label || "Register Team (₹1,199)"}</span>
-              <ArrowRight size={16} />
-            </Link>
-          </div>
         </div>
-      ) : (
-        /* REGULAR SLIDE: Full typography content */
-        <div className="relative z-10 h-full flex flex-col justify-center pt-[140px] sm:pt-[160px] lg:pt-[175px] pb-28 sm:pb-36">
-          <div className="container-site max-w-7xl mx-auto px-4 sm:px-6">
-            <div
-              key={slide.id}
-              className="max-w-[740px] text-white"
-              style={{
-                animation: "heroFadeUp 0.6s ease forwards",
-              }}
-            >
-              {/* Eyebrow badge */}
-              <div className="inline-flex items-center gap-2 mb-3.5 px-3.5 py-1.5 rounded-full bg-[#11123c]/90 border border-[#e9d319]/50 backdrop-blur-md shadow-lg">
-                <span
-                  className="w-2.5 h-2.5 rounded-full bg-[#e9d319] shadow-[0_0_10px_#e9d319] animate-pulse"
-                  aria-hidden
-                />
-                <p className="text-xs sm:text-[13px] font-black uppercase tracking-[2.5px] text-[#e9d319] font-sans">
-                  {slide.eyebrow}
-                </p>
+
+        {/* Carousel Navigation Arrows */}
+        <button
+          onClick={prev}
+          aria-label="Previous slide"
+          className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-[#e9d319] hover:border-[#e9d319] hover:text-[#11123c] transition-all duration-200 cursor-pointer shadow-lg"
+        >
+          &#8592;
+        </button>
+        <button
+          onClick={next}
+          aria-label="Next slide"
+          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-[#e9d319] hover:border-[#e9d319] hover:text-[#11123c] transition-all duration-200 cursor-pointer shadow-lg"
+        >
+          &#8594;
+        </button>
+
+        {/* Slide Indicators / Dots */}
+        <div
+          className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2.5 items-center"
+          role="tablist"
+          aria-label="Slide indicators"
+        >
+          {slides.map((s, idx) => (
+            <button
+              key={s.id}
+              role="tab"
+              aria-selected={idx === current}
+              aria-label={`Slide ${idx + 1}`}
+              onClick={() => setCurrent(idx)}
+              className={`hero-dot transition-all duration-300 ${
+                idx === current ? "active w-8 bg-[#e9d319]" : "bg-white/40 hover:bg-white/70"
+              }`}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* ================= LIGHTBOX: FULL FLYER EXPANDED MODAL ================= */}
+      {flyerModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fadeIn"
+          onClick={() => setFlyerModalOpen(false)}
+        >
+          <div
+            className="relative max-w-4xl max-h-[92vh] w-full bg-[#11123c] rounded-2xl overflow-hidden shadow-2xl border border-white/10 flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-5 py-3.5 bg-black/50 border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <Trophy className="text-[#e9d319] w-5 h-5" />
+                <h3 className="font-display font-black text-sm uppercase text-white tracking-wide">
+                  {slide.heading || "Tournament Flyer"}
+                </h3>
               </div>
+              <button
+                onClick={() => setFlyerModalOpen(false)}
+                className="text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-              {/* H1 Main Hero Heading */}
-              <h1 className="font-display text-2xl sm:text-4xl lg:text-[46px] font-black uppercase tracking-tight text-white leading-[1.12] mb-4 drop-shadow-xl">
-                {slide.heading}
-              </h1>
+            {/* Poster Image Full Uncropped */}
+            <div className="relative aspect-[3/2] w-full bg-black overflow-hidden flex items-center justify-center">
+              <Image
+                src={slide.image}
+                alt={slide.heading || "Tournament Poster"}
+                fill
+                className="object-contain"
+                sizes="(max-width: 1200px) 100vw, 1200px"
+              />
+            </div>
 
-              {/* Body copy */}
-              <p className="text-xs sm:text-sm md:text-[15px] text-white/95 leading-relaxed mb-6 max-w-[580px] font-sans font-medium drop-shadow-md">
-                {slide.body}
-              </p>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-3.5 flex-wrap">
-                <Link
-                  href={slide.cta?.href || "/programs"}
-                  className="btn-cyan text-xs sm:text-sm font-black shadow-lg hover:scale-105 transition-transform"
+            {/* Modal Footer with Actions */}
+            <div className="p-4 sm:p-5 bg-[#11123c] border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <span className="text-xs text-white/80 font-sans">
+                Entry: ₹1,199 • Advance: ₹599 • Last Date: 5th Dec 2026
+              </span>
+              <div className="flex items-center gap-2.5 shrink-0">
+                <a
+                  href={
+                    slide.cta?.href ||
+                    "https://wa.me/919655706282?text=Hello%20BSSFC,%20I%20want%20to%20register%20our%20team%20for%20the%20Youth%20Football%20Tournament%202026"
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-2.5 rounded-xl bg-[#25D366] text-white font-black text-xs uppercase flex items-center gap-2 shadow-md hover:bg-[#20ba5a]"
                 >
-                  {slide.cta?.label || "Learn More"}
-                </Link>
-
-                <Link
-                  href="/programs"
-                  className="btn-outline text-xs sm:text-sm font-black hover:border-[#e9d319] hover:text-[#e9d319]"
+                  <MessageCircle size={15} />
+                  <span>Register on WhatsApp</span>
+                </a>
+                <a
+                  href="tel:+919655706282"
+                  className="px-4 py-2.5 rounded-xl bg-white/10 text-white font-black text-xs uppercase border border-white/20"
                 >
-                  EXPLORE PROGRAMS
-                </Link>
+                  Call Organizer
+                </a>
               </div>
             </div>
           </div>
         </div>
       )}
-
-      {/* Carousel Navigation Arrows */}
-      <button
-        onClick={prev}
-        aria-label="Previous slide"
-        className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-[#e9d319] hover:border-[#e9d319] hover:text-[#11123c] transition-all duration-200 cursor-pointer shadow-lg"
-      >
-        &#8592;
-      </button>
-      <button
-        onClick={next}
-        aria-label="Next slide"
-        className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-[#e9d319] hover:border-[#e9d319] hover:text-[#11123c] transition-all duration-200 cursor-pointer shadow-lg"
-      >
-        &#8594;
-      </button>
-
-      {/* Slide Indicators / Dots */}
-      <div
-        className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2.5 items-center"
-        role="tablist"
-        aria-label="Slide indicators"
-      >
-        {slides.map((s, idx) => (
-          <button
-            key={s.id}
-            role="tab"
-            aria-selected={idx === current}
-            aria-label={`Slide ${idx + 1}`}
-            onClick={() => setCurrent(idx)}
-            className={`hero-dot transition-all duration-300 ${
-              idx === current ? "active w-8 bg-[#e9d319]" : "bg-white/40 hover:bg-white/70"
-            }`}
-          />
-        ))}
-      </div>
-    </section>
+    </>
   );
 }
