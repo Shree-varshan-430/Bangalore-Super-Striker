@@ -11,7 +11,6 @@ import {
   POSITION_CATEGORIES,
   PositionCategory,
 } from "@/lib/positions";
-import { Shield, ShieldCheck, Compass, Flame, Users, Sparkles } from "lucide-react";
 
 type Cohort = "ALL" | "SENIOR SQUAD" | "DEVELOPMENT SQUAD" | "YOUTH ACADEMY";
 type PositionFilter = "ALL" | PositionCategory;
@@ -45,12 +44,27 @@ const tierColors: Record<string, string> = {
   "Youth Academy": "#b45309",
 };
 
-const positionIcons: Record<PositionCategory, typeof Shield> = {
-  Goalkeeper: Shield,
-  Defender: ShieldCheck,
-  Midfielder: Compass,
-  Striker: Flame,
-};
+const BATCH_CONFIG: {
+  category: "SENIOR SQUAD" | "DEVELOPMENT SQUAD" | "YOUTH ACADEMY";
+  label: string;
+  subtitle: string;
+}[] = [
+  {
+    category: "SENIOR SQUAD",
+    label: "SENIOR SQUAD",
+    subtitle: "Senior State Leagues & Elite Tier",
+  },
+  {
+    category: "DEVELOPMENT SQUAD",
+    label: "DEVELOPMENT SQUAD",
+    subtitle: "U19 - U21 Competitive Match Circuits",
+  },
+  {
+    category: "YOUTH ACADEMY",
+    label: "YOUTH ACADEMY",
+    subtitle: "Grassroots & AIFF Youth League Pathways",
+  },
+];
 
 export default function PlayersPage() {
   const [selectedCohort, setSelectedCohort] = useState<Cohort>("ALL");
@@ -84,11 +98,17 @@ export default function PlayersPage() {
     fetchFreshData();
   }, []);
 
-  // Filter players by cohort
-  const cohortPlayers = useMemo(() => {
-    if (selectedCohort === "ALL") return playersList;
-    return playersList.filter((p) => p.category === selectedCohort);
-  }, [selectedCohort, playersList]);
+  // Filter batches to display
+  const batchesToDisplay = useMemo(() => {
+    if (selectedCohort === "ALL") return BATCH_CONFIG;
+    return BATCH_CONFIG.filter((b) => b.category === selectedCohort);
+  }, [selectedCohort]);
+
+  // Positions to display based on filter
+  const positionsToDisplay = useMemo(() => {
+    if (selectedPosition === "ALL") return POSITION_CATEGORIES;
+    return POSITION_CATEGORIES.filter((p) => p.key === selectedPosition);
+  }, [selectedPosition]);
 
   // Cohort total counts
   const cohortCounts = useMemo(() => ({
@@ -98,37 +118,6 @@ export default function PlayersPage() {
     "YOUTH ACADEMY": playersList.filter((p) => p.category === "YOUTH ACADEMY").length,
   }), [playersList]);
 
-  // Position counts within active cohort
-  const positionCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      ALL: cohortPlayers.length,
-      Goalkeeper: 0,
-      Defender: 0,
-      Midfielder: 0,
-      Striker: 0,
-    };
-    cohortPlayers.forEach((p) => {
-      const posCat = getPositionCategory(p.position);
-      counts[posCat] = (counts[posCat] || 0) + 1;
-    });
-    return counts;
-  }, [cohortPlayers]);
-
-  // Group active cohort players by canonical position
-  const groupedByPosition = useMemo(() => {
-    const groups: Record<PositionCategory, PlayerItem[]> = {
-      Goalkeeper: [],
-      Defender: [],
-      Midfielder: [],
-      Striker: [],
-    };
-    cohortPlayers.forEach((p) => {
-      const posCat = getPositionCategory(p.position);
-      groups[posCat].push(p);
-    });
-    return groups;
-  }, [cohortPlayers]);
-
   return (
     <>
       <PageHero
@@ -137,7 +126,7 @@ export default function PlayersPage() {
         crumbs={[{ label: "Players" }]}
       />
 
-      <section className="py-14 sm:py-20 bg-gray-50/50" aria-label="Official Players Roster">
+      <section className="py-14 sm:py-20 bg-white" aria-label="Official Players Roster">
         <div className="container-site max-w-7xl mx-auto px-4 sm:px-6">
 
           {/* Header */}
@@ -149,209 +138,117 @@ export default function PlayersPage() {
               OFFICIAL SQUAD ROSTER
             </h2>
             <p className="text-sm sm:text-base text-gray-600 font-sans">
-              Our registered squad athletes represent BSSFC across senior state leagues, youth cup circuits, and national pathway tournaments categorized by tactical role.
+              Our registered squad athletes organized per batch across Strikers, Midfielders, Defenders, and Goalkeepers.
             </p>
           </div>
 
-          {/* Level 1: Squad Category Filter Tabs */}
-          <div className="bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-gray-200 mb-6">
-            <div className="flex items-center gap-2 mb-2.5 px-2">
-              <Users className="w-4 h-4 text-[#1B4193]" />
-              <span className="text-[11px] font-black uppercase tracking-widest text-gray-500 font-sans">
-                Select Squad Category
-              </span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {(["ALL", "SENIOR SQUAD", "DEVELOPMENT SQUAD", "YOUTH ACADEMY"] as Cohort[]).map((tab) => {
-                const isActive = selectedCohort === tab;
-                return (
-                  <button
-                    key={tab}
-                    onClick={() => {
-                      setSelectedCohort(tab);
-                    }}
-                    className={`py-3 px-3 rounded-xl text-center transition-all duration-200 font-sans cursor-pointer ${
-                      isActive
-                        ? "bg-[#11123c] text-white shadow-md ring-2 ring-[#e9d319]/40"
-                        : "bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-150"
-                    }`}
-                  >
-                    <div className="font-display font-black text-xs sm:text-sm uppercase tracking-wide">
-                      {tab === "ALL" ? "All Squads" : tab}
-                    </div>
-                    <div className={`text-[10px] font-bold mt-0.5 ${isActive ? "text-[#e9d319]" : "text-gray-400"}`}>
-                      {cohortCounts[tab]} Registered
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Level 2: Tactical Position Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-10 sm:mb-14">
-            <button
-              onClick={() => setSelectedPosition("ALL")}
-              className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-2 ${
-                selectedPosition === "ALL"
-                  ? "bg-[#1B4193] text-white shadow-md"
-                  : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 shadow-xs"
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>All Positions</span>
-              <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
-                {positionCounts["ALL"]}
-              </span>
-            </button>
-
-            {POSITION_CATEGORIES.map((cat) => {
-              const Icon = positionIcons[cat.key];
-              const count = positionCounts[cat.key] || 0;
-              const isActive = selectedPosition === cat.key;
+          {/* Batch Selector Tabs */}
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
+            {(["ALL", "SENIOR SQUAD", "DEVELOPMENT SQUAD", "YOUTH ACADEMY"] as Cohort[]).map((tab) => {
+              const isActive = selectedCohort === tab;
               return (
                 <button
-                  key={cat.key}
-                  onClick={() => setSelectedPosition(cat.key)}
-                  className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-2 ${
+                  key={tab}
+                  onClick={() => setSelectedCohort(tab)}
+                  className={`px-4 sm:px-5 py-2.5 rounded-xl font-display font-black text-xs sm:text-sm uppercase tracking-wider transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? "bg-[#1B4193] text-white shadow-md ring-2 ring-[#1B4193]/30"
-                      : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 shadow-xs"
+                      ? "bg-[#11123c] text-white shadow-md ring-2 ring-[#e9d319]/40"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" style={{ color: isActive ? "#e9d319" : cat.accentColor }} />
-                  <span>{cat.label}</span>
-                  <span
-                    className={`ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                      isActive ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"
-                    }`}
-                  >
-                    {count}
+                  {tab === "ALL" ? "All Batches" : tab}
+                  <span className={`ml-2 text-[10px] font-sans font-bold ${isActive ? "text-[#e9d319]" : "text-gray-400"}`}>
+                    ({cohortCounts[tab]})
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Position Sections Display */}
-          {selectedPosition === "ALL" ? (
-            /* ALL POSITIONS: Grouped by Position Sections */
-            <div className="space-y-12 sm:space-y-16">
-              {POSITION_CATEGORIES.map((catMeta) => {
-                const players = groupedByPosition[catMeta.key];
-                if (players.length === 0) return null;
-                const Icon = positionIcons[catMeta.key];
+          {/* Position Filter Pills (Optional Quick Filter) */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-12 sm:mb-16 pb-6 border-b border-gray-100">
+            <button
+              onClick={() => setSelectedPosition("ALL")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                selectedPosition === "ALL"
+                  ? "bg-[#1B4193] text-white shadow-xs"
+                  : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200"
+              }`}
+            >
+              All Positions
+            </button>
+            {POSITION_CATEGORIES.map((cat) => (
+              <button
+                key={cat.key}
+                onClick={() => setSelectedPosition(cat.key)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                  selectedPosition === cat.key
+                    ? "bg-[#1B4193] text-white shadow-xs"
+                    : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
 
-                return (
-                  <div
-                    key={catMeta.key}
-                    id={`pos-${catMeta.key.toLowerCase()}`}
-                    className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm transition-all"
-                  >
-                    {/* Position Section Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-gray-100 gap-4">
-                      <div className="flex items-center gap-3.5">
-                        <div
-                          className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs"
-                          style={{ backgroundColor: `${catMeta.accentColor}15`, color: catMeta.accentColor }}
-                        >
-                          <Icon className="w-6 h-6" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#11123c]">
-                              {catMeta.label}
-                            </h3>
-                            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-gray-100 text-[#11123c] font-sans">
-                              {players.length} {players.length === 1 ? "Athlete" : "Athletes"}
-                            </span>
-                          </div>
-                          <p className="text-xs sm:text-sm text-gray-500 font-sans mt-0.5 max-w-2xl">
-                            {catMeta.description}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest font-sans">
-                          {selectedCohort === "ALL" ? "All Cohorts" : selectedCohort}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Cards Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
-                      {players.map((player) => (
-                        <PlayerCard key={player.id} player={player} />
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            /* SINGLE POSITION FILTERED VIEW */
-            (() => {
-              const catMeta = POSITION_CATEGORIES.find((c) => c.key === selectedPosition)!;
-              const players = groupedByPosition[selectedPosition];
-              const Icon = positionIcons[selectedPosition];
+          {/* BATCH-WISE DISPLAY */}
+          <div className="space-y-16 sm:space-y-24">
+            {batchesToDisplay.map((batch) => {
+              const batchPlayers = playersList.filter((p) => p.category === batch.category);
 
               return (
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm">
-                  {/* Position Section Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-gray-100 gap-4">
-                    <div className="flex items-center gap-3.5">
-                      <div
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs"
-                        style={{ backgroundColor: `${catMeta.accentColor}15`, color: catMeta.accentColor }}
-                      >
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#11123c]">
-                            {catMeta.label}
-                          </h3>
-                          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-gray-100 text-[#11123c] font-sans">
-                            {players.length} {players.length === 1 ? "Athlete" : "Athletes"}
-                          </span>
-                        </div>
-                        <p className="text-xs sm:text-sm text-gray-500 font-sans mt-0.5 max-w-2xl">
-                          {catMeta.description}
-                        </p>
-                      </div>
+                <div key={batch.category} className="space-y-10 sm:space-y-12">
+                  {/* Batch Header (only show when All Batches is selected or as section title) */}
+                  <div className="border-b-2 border-[#11123c] pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#1B4193] font-sans">
+                        SQUAD BATCH
+                      </span>
+                      <h3 className="font-display font-black text-2xl sm:text-3xl md:text-4xl uppercase tracking-tight text-[#11123c]">
+                        {batch.label}
+                      </h3>
                     </div>
-
-                    <button
-                      onClick={() => setSelectedPosition("ALL")}
-                      className="text-xs font-black uppercase tracking-wider text-[#1B4193] hover:underline self-start sm:self-center"
-                    >
-                      ← View All Positions
-                    </button>
+                    <span className="text-xs font-bold text-gray-500 font-sans">
+                      {batchPlayers.length} Registered Players • {batch.subtitle}
+                    </span>
                   </div>
 
-                  {players.length === 0 ? (
-                    <div className="text-center py-16 text-gray-400">
-                      <Icon className="w-10 h-10 mx-auto mb-3 opacity-40" />
-                      <p className="text-sm font-bold">No {catMeta.label} currently registered in this squad.</p>
-                      <button
-                        onClick={() => setSelectedCohort("ALL")}
-                        className="mt-3 text-xs font-black text-[#1B4193] uppercase tracking-wider hover:underline"
-                      >
-                        Show across all squads
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
-                      {players.map((player) => (
-                        <PlayerCard key={player.id} player={player} />
-                      ))}
-                    </div>
-                  )}
+                  {/* Positions for this Batch */}
+                  <div className="space-y-10 sm:space-y-12 pl-0 sm:pl-2">
+                    {positionsToDisplay.map((posMeta) => {
+                      const playersInPos = batchPlayers.filter(
+                        (p) => getPositionCategory(p.position) === posMeta.key
+                      );
+
+                      if (playersInPos.length === 0) return null;
+
+                      return (
+                        <div key={posMeta.key}>
+                          {/* Heading Alone (No card wrapper, No icon, No subheading) */}
+                          <div className="mb-5 flex items-center gap-3">
+                            <h4 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#11123c]">
+                              {posMeta.label}
+                            </h4>
+                            <span className="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded bg-gray-100 text-[#11123c] font-sans">
+                              {playersInPos.length}
+                            </span>
+                          </div>
+
+                          {/* Players Grid */}
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
+                            {playersInPos.map((player) => (
+                              <PlayerCard key={player.id} player={player} />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               );
-            })()
-          )}
+            })}
+          </div>
 
           {/* ===== COACHES SECTION ===== */}
           <div className="mt-20 sm:mt-28 pt-16 border-t border-gray-200" id="coaches">
@@ -453,10 +350,9 @@ function PlayerCard({ player }: { player: PlayerItem }) {
           {catMeta && (
             <div className="absolute top-2 left-2">
               <span
-                className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-sm inline-block font-sans"
+                className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-sm inline-block font-sans text-white"
                 style={{
                   backgroundColor: catMeta.accentColor,
-                  color: "#ffffff",
                 }}
               >
                 {catMeta.badgeCode}
@@ -472,10 +368,9 @@ function PlayerCard({ player }: { player: PlayerItem }) {
           {/* Squad tier pill — bottom */}
           <div className="absolute bottom-2 left-2 right-2">
             <span
-              className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded inline-block font-sans"
+              className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded inline-block font-sans text-white"
               style={{
                 background: tierColors[player.squadTier] ?? "#1B4193",
-                color: "#fff",
               }}
             >
               {player.squadTier}
