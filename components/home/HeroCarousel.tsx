@@ -13,7 +13,7 @@ import {
   AlertTriangle,
   ZoomIn,
   X,
-  Sparkles,
+  ArrowRight,
 } from "lucide-react";
 
 export interface HeroSlide {
@@ -98,7 +98,7 @@ export default function HeroCarousel() {
   return (
     <>
       <section
-        className="relative min-h-[740px] sm:min-h-[800px] lg:min-h-[860px] xl:min-h-[920px] max-h-[1150px] overflow-hidden bg-[#070b1e]"
+        className="relative min-h-[640px] sm:min-h-[680px] md:min-h-[720px] lg:min-h-[760px] h-[88vh] max-h-[880px] overflow-hidden bg-[#050b1a]"
         aria-roledescription="carousel"
         aria-label="Hero banner"
         onMouseEnter={() => setPaused(true)}
@@ -117,34 +117,26 @@ export default function HeroCarousel() {
               aria-hidden={!isCurrent}
             >
               {s.isAd ? (
-                /* Stadium Backdrop for Advertisements */
-                <div className="absolute inset-0 bg-[#00102b] overflow-hidden">
-                  {/* Subtle stadium floodlight glows */}
-                  <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 blur-[120px] pointer-events-none" />
-                  <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#e9d319]/10 blur-[140px] pointer-events-none" />
-                  {/* Blended background pattern */}
-                  <div
-                    className="absolute inset-0 opacity-15 bg-cover bg-center mix-blend-overlay"
-                    style={{ backgroundImage: `url(${s.image})` }}
-                  />
+                /* Clean Stadium Night Backdrop for Advertisements — NO watermarks or blurry repeat */
+                <div className="absolute inset-0 bg-gradient-to-b from-[#050c22] via-[#08183c] to-[#040816] overflow-hidden">
+                  <div className="absolute top-0 left-1/3 w-[500px] h-[500px] bg-blue-600/10 blur-[130px] rounded-full pointer-events-none" />
+                  <div className="absolute bottom-0 right-1/4 w-[450px] h-[450px] bg-[#e9d319]/10 blur-[140px] rounded-full pointer-events-none" />
                 </div>
               ) : (
-                /* Regular Hero Slide Background Image */
+                /* Regular Hero Slide Background Image — Top-calibrated so player heads are fully visible */
                 <>
                   <Image
                     src={s.image}
                     alt={s.heading}
                     fill
-                    className={`object-cover transition-transform duration-1000 ${
-                      s.objectPosition || "object-[center_top] sm:object-[center_12%]"
-                    }`}
+                    className="object-cover object-[center_18%] sm:object-[center_15%] transition-transform duration-1000"
                     priority={idx === 0}
                     loading={idx === 0 ? "eager" : "lazy"}
                     sizes="100vw"
                   />
-                  {/* Dark gradient overlay for regular text readability */}
+                  {/* Subtle dark gradient overlay: lighter at top so players' faces shine through */}
                   <div
-                    className="absolute inset-0 bg-gradient-to-t from-[#11123c] via-[#11123c]/45 to-black/35"
+                    className="absolute inset-0 bg-gradient-to-t from-[#11123c]/95 via-[#11123c]/40 to-transparent"
                     aria-hidden
                   />
                 </>
@@ -154,37 +146,41 @@ export default function HeroCarousel() {
         })}
 
         {/* Content Layer */}
-        <div className="relative z-10 h-full flex flex-col justify-center pt-[115px] sm:pt-[135px] lg:pt-[145px] pb-24 sm:pb-28">
-          <div className="container-site max-w-7xl mx-auto px-4 sm:px-6">
+        <div
+          className={`relative z-10 h-full flex flex-col pt-[110px] sm:pt-[125px] pb-16 sm:pb-20 ${
+            slide.isAd ? "justify-center" : "justify-end pb-20 sm:pb-24 lg:pb-28"
+          }`}
+        >
+          <div className="container-site max-w-7xl mx-auto px-4 sm:px-6 w-full">
             {slide.isAd ? (
-              /* ================= OPTIMIZED AD SHOWCASE (100% UNCROPPED) ================= */
+              /* ================= OPTIMIZED AD SHOWCASE: EQUAL-HEIGHT HARMONIZED LAYOUT ================= */
               <div
                 key={slide.id}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
-                style={{ animation: "heroFadeUp 0.6s ease forwards" }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-stretch max-w-6xl mx-auto"
+                style={{ animation: "heroFadeUp 0.5s ease forwards" }}
               >
                 {/* Left Column: Full Uncropped Poster Graphic */}
-                <div className="lg:col-span-7 flex justify-center">
-                  <div className="relative w-full max-w-[620px] aspect-[3/2] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.6)] border-2 border-[#e9d319]/40 bg-[#00102b] group">
+                <div className="lg:col-span-7 flex flex-col justify-center">
+                  <div className="relative w-full h-[320px] sm:h-[380px] lg:h-[440px] rounded-2xl overflow-hidden shadow-2xl border-2 border-[#e9d319]/40 bg-[#00102b] group flex items-center justify-center">
                     <Image
                       src={slide.image}
                       alt={slide.heading || "Tournament Poster"}
                       fill
-                      className="object-contain transition-transform duration-500 group-hover:scale-102"
+                      className="object-contain"
                       priority
-                      sizes="(max-width: 1024px) 100vw, 60vw"
+                      sizes="(max-width: 1024px) 100vw, 58vw"
                     />
 
-                    {/* Quick zoom button overlay */}
+                    {/* Quick zoom button */}
                     <button
                       onClick={() => setFlyerModalOpen(true)}
-                      className="absolute top-3 right-3 bg-black/60 hover:bg-[#e9d319] text-white hover:text-[#11123c] p-2 rounded-xl backdrop-blur-md transition-colors cursor-pointer shadow-md"
+                      className="absolute top-3 right-3 bg-black/70 hover:bg-[#e9d319] text-white hover:text-[#11123c] p-2 rounded-xl backdrop-blur-md transition-colors cursor-pointer shadow-lg z-10"
                       title="Expand Fullscreen Flyer"
                     >
-                      <ZoomIn size={18} />
+                      <ZoomIn size={17} />
                     </button>
 
-                    {/* Clickable link over banner */}
+                    {/* Clickable link over entire flyer */}
                     <a
                       href={slide.cta?.href || "/contact"}
                       target="_blank"
@@ -195,62 +191,64 @@ export default function HeroCarousel() {
                   </div>
                 </div>
 
-                {/* Right Column: High-Impact Registration & Details Card */}
-                <div className="lg:col-span-5 bg-[#11123c]/90 backdrop-blur-md p-6 sm:p-7 rounded-2xl border border-white/10 shadow-2xl text-white">
-                  {/* Top Badge */}
-                  <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full bg-[#e9d319] text-[#11123c] font-sans shadow-sm">
-                    <Trophy size={13} className="text-[#11123c]" />
-                    <span className="text-[11px] font-black uppercase tracking-wider">
-                      OFFICIAL TOURNAMENT • U15 &amp; U17
-                    </span>
-                  </div>
-
-                  <h2 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-white mb-2 leading-tight">
-                    {slide.heading || "YOUTH FOOTBALL TOURNAMENT 2026"}
-                  </h2>
-
-                  <p className="text-xs sm:text-[13px] text-white/80 font-sans leading-relaxed mb-5">
-                    {slide.body ||
-                      "7-a-side League-cum-Knockout Championship at BSSFC Centre of Excellence. Cash prize, trophies & medals! Only 8 slots available."}
-                  </p>
-
-                  {/* Highlights Grid */}
-                  <div className="grid grid-cols-2 gap-2.5 mb-5 text-xs font-sans">
-                    <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
-                      <div className="flex items-center gap-1.5 text-[#e9d319] font-bold text-[10px] uppercase mb-0.5">
-                        <Calendar size={12} />
-                        <span>Date</span>
-                      </div>
-                      <p className="font-bold text-white text-[11px]">12 Dec 2026 (Sat)</p>
+                {/* Right Column: Matched Height Match & Registration Card */}
+                <div className="lg:col-span-5 bg-[#11123c]/95 backdrop-blur-md p-5 sm:p-6 lg:p-7 rounded-2xl border border-white/10 shadow-2xl text-white flex flex-col justify-between">
+                  <div>
+                    {/* Top Badge */}
+                    <div className="inline-flex items-center gap-1.5 mb-2.5 px-3 py-0.5 rounded-full bg-[#e9d319] text-[#11123c] font-sans shadow-sm">
+                      <Trophy size={13} className="text-[#11123c]" />
+                      <span className="text-[10px] font-black uppercase tracking-wider">
+                        OFFICIAL TOURNAMENT • U15 &amp; U17
+                      </span>
                     </div>
 
-                    <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
-                      <div className="flex items-center gap-1.5 text-[#e9d319] font-bold text-[10px] uppercase mb-0.5">
-                        <MapPin size={12} />
-                        <span>Venue</span>
-                      </div>
-                      <p className="font-bold text-white text-[11px] truncate">BSSFC Centre of Excellence</p>
-                    </div>
+                    <h2 className="font-display font-black text-xl sm:text-2xl lg:text-[26px] uppercase tracking-tight text-white mb-2 leading-tight">
+                      {slide.heading || "YOUTH FOOTBALL TOURNAMENT 2026"}
+                    </h2>
 
-                    <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
-                      <div className="flex items-center gap-1.5 text-[#e9d319] font-bold text-[10px] uppercase mb-0.5">
-                        <Trophy size={12} />
-                        <span>Entry Fee</span>
-                      </div>
-                      <p className="font-bold text-[#e9d319] text-[11px]">₹1,199 (₹599 Adv)</p>
-                    </div>
+                    <p className="text-xs sm:text-[13px] text-white/80 font-sans leading-relaxed mb-4">
+                      {slide.body ||
+                        "7-a-side League-cum-Knockout Championship at BSSFC Centre of Excellence. Cash prize, trophies & medals! Only 8 slots available."}
+                    </p>
 
-                    <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
-                      <div className="flex items-center gap-1.5 text-rose-400 font-bold text-[10px] uppercase mb-0.5">
-                        <AlertTriangle size={12} />
-                        <span>Deadline</span>
+                    {/* 4 Highlights Grid */}
+                    <div className="grid grid-cols-2 gap-2 mb-4 text-xs font-sans">
+                      <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
+                        <div className="flex items-center gap-1 text-[#e9d319] font-bold text-[10px] uppercase mb-0.5">
+                          <Calendar size={11} />
+                          <span>Date</span>
+                        </div>
+                        <p className="font-bold text-white text-[11px]">12 Dec 2026 (Sat)</p>
                       </div>
-                      <p className="font-bold text-rose-200 text-[11px]">5th December 2026</p>
+
+                      <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
+                        <div className="flex items-center gap-1 text-[#e9d319] font-bold text-[10px] uppercase mb-0.5">
+                          <MapPin size={11} />
+                          <span>Venue</span>
+                        </div>
+                        <p className="font-bold text-white text-[11px] truncate">BSSFC Centre of Excellence</p>
+                      </div>
+
+                      <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
+                        <div className="flex items-center gap-1 text-[#e9d319] font-bold text-[10px] uppercase mb-0.5">
+                          <Trophy size={11} />
+                          <span>Entry Fee</span>
+                        </div>
+                        <p className="font-bold text-[#e9d319] text-[11px]">₹1,199 (₹599 Adv)</p>
+                      </div>
+
+                      <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
+                        <div className="flex items-center gap-1 text-rose-400 font-bold text-[10px] uppercase mb-0.5">
+                          <AlertTriangle size={11} />
+                          <span>Deadline</span>
+                        </div>
+                        <p className="font-bold text-rose-200 text-[11px]">5th Dec 2026</p>
+                      </div>
                     </div>
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex flex-col sm:flex-row items-center gap-2.5">
+                  <div className="flex flex-col sm:flex-row items-center gap-2 pt-2 border-t border-white/10">
                     <a
                       href={
                         slide.cta?.href ||
@@ -258,52 +256,52 @@ export default function HeroCarousel() {
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-lg transition-transform hover:scale-102"
+                      className="w-full sm:flex-1 py-2.5 px-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs uppercase tracking-wider text-center flex items-center justify-center gap-1.5 shadow-lg transition-transform hover:scale-102"
                     >
-                      <MessageCircle size={16} />
+                      <MessageCircle size={15} />
                       <span>Register on WhatsApp</span>
                     </a>
 
                     <a
                       href="tel:+919655706282"
-                      className="w-full sm:w-auto py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase tracking-wider text-center flex items-center justify-center gap-1.5 border border-white/15 transition-colors"
+                      className="w-full sm:w-auto py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase tracking-wider text-center flex items-center justify-center gap-1.5 border border-white/15 transition-colors"
                     >
-                      <PhoneCall size={14} className="text-[#e9d319]" />
+                      <PhoneCall size={13} className="text-[#e9d319]" />
                       <span>Call Organizer</span>
                     </a>
                   </div>
                 </div>
               </div>
             ) : (
-              /* ================= REGULAR SLIDE (FULL TYPOGRAPHY) ================= */
+              /* ================= REGULAR SLIDE: LOWER THIRD PLACEMENT (PLAYERS FULLY VISIBLE) ================= */
               <div
                 key={slide.id}
-                className="max-w-[740px] text-white"
-                style={{ animation: "heroFadeUp 0.6s ease forwards" }}
+                className="max-w-[660px] text-white bg-[#11123c]/85 backdrop-blur-md p-6 sm:p-7 rounded-3xl border border-white/10 shadow-2xl"
+                style={{ animation: "heroFadeUp 0.5s ease forwards" }}
               >
                 {/* Eyebrow badge */}
-                <div className="inline-flex items-center gap-2 mb-3.5 px-3.5 py-1.5 rounded-full bg-[#11123c]/90 border border-[#e9d319]/50 backdrop-blur-md shadow-lg">
+                <div className="inline-flex items-center gap-2 mb-2.5 px-3 py-1 rounded-full bg-[#11123c] border border-[#e9d319]/40 backdrop-blur-xs">
                   <span
-                    className="w-2.5 h-2.5 rounded-full bg-[#e9d319] shadow-[0_0_10px_#e9d319] animate-pulse"
+                    className="w-2 h-2 rounded-full bg-[#e9d319] shadow-[0_0_8px_#e9d319] animate-pulse"
                     aria-hidden
                   />
-                  <p className="text-xs sm:text-[13px] font-black uppercase tracking-[2.5px] text-[#e9d319] font-sans">
+                  <p className="text-[11px] sm:text-xs font-black uppercase tracking-[2px] text-[#e9d319] font-sans">
                     {slide.eyebrow}
                   </p>
                 </div>
 
                 {/* H1 Main Hero Heading */}
-                <h1 className="font-display text-2xl sm:text-4xl lg:text-[46px] font-black uppercase tracking-tight text-white leading-[1.12] mb-4 drop-shadow-xl">
+                <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-white leading-tight mb-2.5 drop-shadow-md">
                   {slide.heading}
                 </h1>
 
                 {/* Body copy */}
-                <p className="text-xs sm:text-sm md:text-[15px] text-white/95 leading-relaxed mb-6 max-w-[580px] font-sans font-medium drop-shadow-md">
+                <p className="text-xs sm:text-sm text-white/90 leading-relaxed mb-5 max-w-[540px] font-sans">
                   {slide.body}
                 </p>
 
                 {/* Action Buttons */}
-                <div className="flex items-center gap-3.5 flex-wrap">
+                <div className="flex items-center gap-3 flex-wrap">
                   <Link
                     href={slide.cta?.href || "/programs"}
                     className="btn-cyan text-xs sm:text-sm font-black shadow-lg hover:scale-105 transition-transform"
@@ -341,7 +339,7 @@ export default function HeroCarousel() {
 
         {/* Slide Indicators / Dots */}
         <div
-          className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2.5 items-center"
+          className="absolute bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-2 items-center"
           role="tablist"
           aria-label="Slide indicators"
         >
@@ -353,7 +351,7 @@ export default function HeroCarousel() {
               aria-label={`Slide ${idx + 1}`}
               onClick={() => setCurrent(idx)}
               className={`hero-dot transition-all duration-300 ${
-                idx === current ? "active w-8 bg-[#e9d319]" : "bg-white/40 hover:bg-white/70"
+                idx === current ? "active w-7 bg-[#e9d319]" : "bg-white/40 hover:bg-white/70"
               }`}
             />
           ))}

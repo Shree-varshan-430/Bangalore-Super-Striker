@@ -17,9 +17,8 @@ export default function PageHero({
 }: PageHeroProps) {
   return (
     <section
-      className="relative flex items-center pt-[200px] sm:pt-[230px] md:pt-[245px] pb-20 sm:pb-28 overflow-hidden"
+      className="relative flex items-center pt-[135px] sm:pt-[155px] md:pt-[170px] pb-12 sm:pb-16 overflow-hidden min-h-[260px] sm:min-h-[300px] md:min-h-[340px]"
       aria-label={`Page header: ${title}`}
-      style={{ minHeight: 460 }}
     >
       {/* Background */}
       <div className="absolute inset-0 z-0">
@@ -33,15 +32,23 @@ export default function PageHero({
           aria-hidden
         />
         <div
-          className="absolute inset-0 bg-gradient-to-b from-[#11123c]/88 via-[#11123c]/82 to-[#11123c]/92"
+          className="absolute inset-0 bg-gradient-to-b from-[#11123c]/90 via-[#11123c]/85 to-[#11123c]/95"
           aria-hidden
         />
       </div>
 
       {/* Content */}
       <div className="relative z-10 container-site w-full">
+        {/* Subtle gold eyebrow indicator */}
+        <div className="inline-flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-[#11123c]/70 border border-[#e9d319]/40 backdrop-blur-xs">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#e9d319]" aria-hidden />
+          <span className="text-[10px] font-black uppercase tracking-[2px] text-[#e9d319] font-sans">
+            BSSFC OFFICIAL
+          </span>
+        </div>
+
         <h1
-          className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase text-white leading-tight mb-4 tracking-tight drop-shadow-md"
+          className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase text-white leading-tight mb-3 tracking-tight drop-shadow-md"
         >
           {title}
         </h1>
@@ -49,7 +56,7 @@ export default function PageHero({
         {/* Breadcrumb */}
         {crumbs.length > 0 && (
           <nav aria-label="Breadcrumb">
-            <ol className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white/75 flex-wrap">
+            <ol className="flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-white/75 flex-wrap">
               <li>
                 <Link href="/" className="hover:text-[#e9d319] transition-colors">
                   Home
