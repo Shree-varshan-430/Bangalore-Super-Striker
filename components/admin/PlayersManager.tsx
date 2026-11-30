@@ -15,7 +15,15 @@ import {
   Shirt,
   X,
   AlertCircle,
+  Shield,
+  Compass,
+  Flame,
 } from "lucide-react";
+import {
+  getPositionCategory,
+  POSITION_CATEGORIES,
+  PositionCategory,
+} from "@/lib/positions";
 
 export type PlayerRecord = {
   id: number;
@@ -47,6 +55,7 @@ export default function PlayersManager({
   showStatus,
 }: PlayersManagerProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [selectedPosition, setSelectedPosition] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<PlayerRecord | null>(null);
@@ -183,6 +192,9 @@ export default function PlayersManager({
   const filteredPlayers = players.filter((p) => {
     const matchCategory =
       selectedCategory === "ALL" || p.category === selectedCategory;
+    const matchPosition =
+      selectedPosition === "ALL" ||
+      getPositionCategory(p.position) === selectedPosition;
     const q = searchQuery.toLowerCase().trim();
     const matchSearch =
       !q ||
@@ -190,14 +202,27 @@ export default function PlayersManager({
       (p.name && p.name.toLowerCase().includes(q)) ||
       (p.position && p.position.toLowerCase().includes(q)) ||
       (p.squadTier && p.squadTier.toLowerCase().includes(q));
-    return matchCategory && matchSearch;
+    return matchCategory && matchPosition && matchSearch;
   });
+
+  const categoryFiltered =
+    selectedCategory === "ALL"
+      ? players
+      : players.filter((p) => p.category === selectedCategory);
 
   const counts = {
     ALL: players.length,
     "SENIOR SQUAD": players.filter((p) => p.category === "SENIOR SQUAD").length,
     "DEVELOPMENT SQUAD": players.filter((p) => p.category === "DEVELOPMENT SQUAD").length,
     "YOUTH ACADEMY": players.filter((p) => p.category === "YOUTH ACADEMY").length,
+  };
+
+  const posCounts: Record<string, number> = {
+    ALL: categoryFiltered.length,
+    Goalkeeper: categoryFiltered.filter((p) => getPositionCategory(p.position) === "Goalkeeper").length,
+    Defender: categoryFiltered.filter((p) => getPositionCategory(p.position) === "Defender").length,
+    Midfielder: categoryFiltered.filter((p) => getPositionCategory(p.position) === "Midfielder").length,
+    Striker: categoryFiltered.filter((p) => getPositionCategory(p.position) === "Striker").length,
   };
 
   return (
@@ -231,47 +256,92 @@ export default function PlayersManager({
       </div>
 
       {/* Filter Tabs & Search Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Category Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
-          {(["ALL", "SENIOR SQUAD", "DEVELOPMENT SQUAD", "YOUTH ACADEMY"] as const).map(
-            (cat) => (
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-xs space-y-3">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          {/* Category Tabs */}
+          <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
+            {(["ALL", "SENIOR SQUAD", "DEVELOPMENT SQUAD", "YOUTH ACADEMY"] as const).map(
+              (cat) => (
+                <button
+                  key={cat}
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-black uppercase rounded-lg transition-all cursor-pointer ${
+                    selectedCategory === cat
+                      ? "bg-[#11123c] text-white shadow-xs"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  }`}
+                >
+                  {cat === "ALL" ? "All Squads" : cat}
+                  <span className="ml-1.5 text-[10px] opacity-70">
+                    ({counts[cat]})
+                  </span>
+                </button>
+              )
+            )}
+          </div>
+
+          {/* Search */}
+          <div className="relative w-full md:w-72">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <input
+              type="text"
+              placeholder="Search name, jersey #, position..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-[#11123c] focus:outline-none focus:ring-2 focus:ring-[#1B4193] focus:bg-white"
+            />
+            {searchQuery && (
               <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-black uppercase rounded-lg transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? "bg-[#1B4193] text-white shadow-xs"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-700 cursor-pointer"
               >
-                {cat === "ALL" ? "All Squads" : cat}
-                <span className="ml-1.5 text-[10px] opacity-70">
-                  ({counts[cat]})
-                </span>
+                ×
               </button>
-            )
-          )}
+            )}
+          </div>
         </div>
 
-        {/* Search */}
-        <div className="relative w-full md:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-          <input
-            type="text"
-            placeholder="Search name, jersey #, position..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-[#11123c] focus:outline-none focus:ring-2 focus:ring-[#1B4193] focus:bg-white"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-700 cursor-pointer"
-            >
-              ×
-            </button>
-          )}
+        {/* Position Filter Row */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-gray-100">
+          <span className="text-[10px] font-black uppercase tracking-wider text-gray-400 mr-1">
+            Position:
+          </span>
+          <button
+            onClick={() => setSelectedPosition("ALL")}
+            className={`px-2.5 py-1 text-[11px] font-black uppercase rounded-md transition-all cursor-pointer ${
+              selectedPosition === "ALL"
+                ? "bg-[#1B4193] text-white"
+                : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200"
+            }`}
+          >
+            All Positions ({posCounts["ALL"]})
+          </button>
+          {POSITION_CATEGORIES.map((cat) => {
+            const count = posCounts[cat.key] || 0;
+            const isPosActive = selectedPosition === cat.key;
+            return (
+              <button
+                key={cat.key}
+                onClick={() => setSelectedPosition(cat.key)}
+                className={`px-2.5 py-1 text-[11px] font-black uppercase rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                  isPosActive
+                    ? "bg-[#1B4193] text-white shadow-xs"
+                    : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200"
+                }`}
+              >
+                <span
+                  className="w-2 h-2 rounded-full"
+                  style={{ backgroundColor: isPosActive ? "#e9d319" : cat.accentColor }}
+                />
+                <span>{cat.singular}</span>
+                <span className={`text-[10px] ${isPosActive ? "opacity-80" : "text-gray-400"}`}>
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -311,6 +381,22 @@ export default function PlayersManager({
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+
+                  {/* Position Badge Top Left */}
+                  {(() => {
+                    const posCat = getPositionCategory(player.position);
+                    const catMeta = POSITION_CATEGORIES.find((c) => c.key === posCat);
+                    return catMeta ? (
+                      <div className="absolute top-2 left-2">
+                        <span
+                          className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-sm inline-block font-sans text-white"
+                          style={{ backgroundColor: catMeta.accentColor }}
+                        >
+                          {catMeta.badgeCode}
+                        </span>
+                      </div>
+                    ) : null;
+                  })()}
 
                   {/* Jersey number */}
                   <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-xs text-[#e9d319] font-display font-black text-xl px-2.5 py-0.5 rounded-lg border border-white/10">
@@ -471,16 +557,37 @@ export default function PlayersManager({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Position */}
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">
-                    Position / Role
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-black uppercase tracking-wider text-gray-700">
+                      Position / Role *
+                    </label>
+                    <span className="text-[10px] text-gray-400">Canonical: {getPositionCategory(form.position)}</span>
+                  </div>
                   <input
                     type="text"
-                    placeholder="e.g. Forward / Striker, Goalkeeper, Midfielder"
+                    required
+                    placeholder="e.g. Defender, Goalkeeper, Midfielder, Striker"
                     value={form.position}
                     onChange={(e) => setForm({ ...form, position: e.target.value })}
                     className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-[#11123c] focus:outline-none focus:ring-2 focus:ring-[#1B4193]"
                   />
+                  {/* Quick Preset Buttons */}
+                  <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                    {POSITION_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.key}
+                        type="button"
+                        onClick={() => setForm({ ...form, position: cat.singular })}
+                        className={`px-2 py-0.5 text-[10px] font-black uppercase rounded cursor-pointer transition-colors ${
+                          getPositionCategory(form.position) === cat.key
+                            ? "bg-[#1B4193] text-white"
+                            : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                        }`}
+                      >
+                        {cat.singular}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Nationality */}
