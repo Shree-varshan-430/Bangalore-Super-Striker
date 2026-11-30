@@ -36,7 +36,12 @@ import {
   MapPin,
   Search,
   Filter,
+  Shirt,
+  GraduationCap,
+  Users,
 } from "lucide-react";
+import PlayersManager, { PlayerRecord } from "@/components/admin/PlayersManager";
+import CoachesManager, { CoachRecord } from "@/components/admin/CoachesManager";
 
 type TournamentItem = {
   id: number;
@@ -108,7 +113,7 @@ type VideoItem = {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"overview" | "results" | "news" | "achievements" | "gallery" | "videos" | "security">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "results" | "news" | "achievements" | "players" | "coaches" | "gallery" | "videos" | "security">("overview");
   const [loading, setLoading] = useState(true);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -118,6 +123,8 @@ export default function AdminDashboardPage() {
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [achievements, setAchievements] = useState<TournamentItem[]>([]);
+  const [players, setPlayers] = useState<PlayerRecord[]>([]);
+  const [coaches, setCoaches] = useState<CoachRecord[]>([]);
 
   // Achievements State
   const [achievementYearFilter, setAchievementYearFilter] = useState<string>("ALL");
@@ -261,25 +268,31 @@ export default function AdminDashboardPage() {
 
   const fetchAllData = async () => {
     try {
-      const [resNews, resFix, resGal, resVid, resAch] = await Promise.all([
+      const [resNews, resFix, resGal, resVid, resAch, resPly, resCoa] = await Promise.all([
         fetch("/api/admin/news"),
         fetch("/api/admin/results"),
         fetch("/api/admin/gallery"),
         fetch("/api/admin/videos"),
         fetch("/api/admin/achievements"),
+        fetch("/api/admin/players"),
+        fetch("/api/admin/coaches"),
       ]);
-      const [dataNews, dataFix, dataGal, dataVid, dataAch] = await Promise.all([
+      const [dataNews, dataFix, dataGal, dataVid, dataAch, dataPly, dataCoa] = await Promise.all([
         resNews.json(),
         resFix.json(),
         resGal.json(),
         resVid.json(),
         resAch.json(),
+        resPly.json(),
+        resCoa.json(),
       ]);
       setNews(dataNews || []);
       setFixtures(dataFix || null);
       setGallery(dataGal || []);
       setVideos(dataVid || []);
       setAchievements(dataAch || []);
+      setPlayers(dataPly || []);
+      setCoaches(dataCoa || []);
     } catch (err) {
       showStatus("Error loading data", "error");
     }
@@ -661,6 +674,40 @@ export default function AdminDashboardPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab("players")}
+            className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-display font-black text-xs uppercase tracking-wider transition-all text-left cursor-pointer ${
+              activeTab === "players"
+                ? "bg-[#1B4193] text-white shadow-md"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <Shirt size={17} />
+              <span>Players Roster</span>
+            </div>
+            <span className="text-[10px] bg-gray-150 text-gray-700 px-2 py-0.5 rounded font-bold">
+              {players.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("coaches")}
+            className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-display font-black text-xs uppercase tracking-wider transition-all text-left cursor-pointer ${
+              activeTab === "coaches"
+                ? "bg-[#1B4193] text-white shadow-md"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <GraduationCap size={17} />
+              <span>Coaches &amp; Faculty</span>
+            </div>
+            <span className="text-[10px] bg-gray-150 text-gray-700 px-2 py-0.5 rounded font-bold">
+              {coaches.length}
+            </span>
+          </button>
+
+          <button
             onClick={() => setActiveTab("gallery")}
             className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-display font-black text-xs uppercase tracking-wider transition-all text-left cursor-pointer ${
               activeTab === "gallery"
@@ -853,6 +900,64 @@ export default function AdminDashboardPage() {
                   <div className="pt-4 border-t border-gray-150 flex items-center justify-between">
                     <span className="text-xs font-black uppercase text-[#1B4193] flex items-center gap-1 group-hover:gap-2 transition-all">
                       <span>Manage Achievements</span>
+                      <ArrowRight size={14} />
+                    </span>
+                  </div>
+                </div>
+
+                {/* 2c. Players Roster Card */}
+                <div
+                  onClick={() => setActiveTab("players")}
+                  className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-11 h-11 rounded-xl bg-[#1B4193]/15 text-[#1B4193] flex items-center justify-center">
+                        <Shirt size={22} />
+                      </div>
+                      <span className="text-[10px] font-black uppercase text-white bg-[#1B4193] px-2.5 py-1 rounded-full">
+                        {players.length} Squad Athletes
+                      </span>
+                    </div>
+                    <h3 className="font-display font-black text-lg uppercase text-[#11123c] mb-1 group-hover:text-[#1B4193] transition-colors">
+                      Players Roster &amp; Profiles
+                    </h3>
+                    <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+                      Add, update names, jersey numbers, squad tiers, positions, bios, and portrait photos for registered players across Senior, Development, and Academy squads (<code>/players</code>).
+                    </p>
+                  </div>
+                  <div className="pt-4 border-t border-gray-150 flex items-center justify-between">
+                    <span className="text-xs font-black uppercase text-[#1B4193] flex items-center gap-1 group-hover:gap-2 transition-all">
+                      <span>Manage Players</span>
+                      <ArrowRight size={14} />
+                    </span>
+                  </div>
+                </div>
+
+                {/* 2d. Coaches & Staff Card */}
+                <div
+                  onClick={() => setActiveTab("coaches")}
+                  className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-11 h-11 rounded-xl bg-[#e9d319]/20 text-[#11123c] flex items-center justify-center">
+                        <GraduationCap size={22} />
+                      </div>
+                      <span className="text-[10px] font-black uppercase text-[#11123c] bg-[#e9d319] px-2.5 py-1 rounded-full">
+                        {coaches.length} Mentors &amp; Staff
+                      </span>
+                    </div>
+                    <h3 className="font-display font-black text-lg uppercase text-[#11123c] mb-1 group-hover:text-[#1B4193] transition-colors">
+                      Coaches &amp; Technical Faculty
+                    </h3>
+                    <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+                      Manage coaching staff hierarchy from U17 down to U7 and Physio. Update names, licenses, bio focus, and photos on the <code>/technical_team</code> and <code>/players</code> pages.
+                    </p>
+                  </div>
+                  <div className="pt-4 border-t border-gray-150 flex items-center justify-between">
+                    <span className="text-xs font-black uppercase text-[#1B4193] flex items-center gap-1 group-hover:gap-2 transition-all">
+                      <span>Manage Coaches</span>
                       <ArrowRight size={14} />
                     </span>
                   </div>
@@ -1583,6 +1688,24 @@ export default function AdminDashboardPage() {
                 );
               })()}
             </div>
+          )}
+
+          {/* ================= SECTION 2C: PLAYERS ROSTER ================= */}
+          {activeTab === "players" && (
+            <PlayersManager
+              players={players}
+              onRefresh={fetchAllData}
+              showStatus={showStatus}
+            />
+          )}
+
+          {/* ================= SECTION 2D: COACHES & FACULTY ================= */}
+          {activeTab === "coaches" && (
+            <CoachesManager
+              coaches={coaches}
+              onRefresh={fetchAllData}
+              showStatus={showStatus}
+            />
           )}
 
           {/* ================= SECTION 3: PHOTO GALLERY ================= */}

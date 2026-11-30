@@ -1,84 +1,73 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PageHero from "@/components/layout/PageHero";
 import Image from "next/image";
 import Link from "next/link";
+import initialPlayersData from "@/content/players.json";
+import initialCoachesData from "@/content/coaches.json";
 
 type Cohort = "ALL" | "SENIOR SQUAD" | "DEVELOPMENT SQUAD" | "YOUTH ACADEMY";
 
-interface PlayerCard {
+export interface PlayerItem {
   id: number;
+  name: string;
   number: string;
   squadTier: string;
   category: "SENIOR SQUAD" | "DEVELOPMENT SQUAD" | "YOUTH ACADEMY";
+  position?: string;
+  bio?: string;
+  nationality?: string;
   image: string;
 }
 
-const playersList: PlayerCard[] = [
-  { id: 1,  number: "01", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5676.png" },
-  { id: 2,  number: "02", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5680.png" },
-  { id: 3,  number: "03", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5681.png" },
-  { id: 4,  number: "04", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5682.png" },
-  { id: 5,  number: "05", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5684.png" },
-  { id: 6,  number: "06", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5685.png" },
-  { id: 7,  number: "07", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5686.png" },
-  { id: 8,  number: "08", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5688.png" },
-  { id: 9,  number: "09", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5689.png" },
-  { id: 10, number: "10", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5690.png" },
-  { id: 11, number: "11", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5692.png" },
-  { id: 12, number: "12", squadTier: "Senior First Team",   category: "SENIOR SQUAD",      image: "/assets/imgs/players/_IXL5693.png" },
-  { id: 13, number: "13", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5696.png" },
-  { id: 14, number: "14", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5698.png" },
-  { id: 15, number: "15", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5701.png" },
-  { id: 16, number: "16", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5702.png" },
-  { id: 17, number: "17", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5708.png" },
-  { id: 18, number: "18", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5710.png" },
-  { id: 19, number: "19", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5711.png" },
-  { id: 20, number: "20", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5714.png" },
-  { id: 21, number: "21", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5719.png" },
-  { id: 22, number: "22", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5722.png" },
-  { id: 23, number: "23", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5725.png" },
-  { id: 24, number: "24", squadTier: "Development Squad",   category: "DEVELOPMENT SQUAD", image: "/assets/imgs/players/_IXL5726.png" },
-  { id: 25, number: "25", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5728.png" },
-  { id: 26, number: "26", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5744.png" },
-  { id: 27, number: "27", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5746.png" },
-  { id: 28, number: "28", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5748.png" },
-  { id: 29, number: "29", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5750.png" },
-  { id: 30, number: "30", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5751.png" },
-  { id: 31, number: "31", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5752.png" },
-  { id: 32, number: "32", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5754-2.png" },
-  { id: 33, number: "33", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5758.png" },
-  { id: 34, number: "34", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5777.png" },
-  { id: 35, number: "35", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5778.png" },
-  { id: 36, number: "36", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5781.png" },
-  { id: 37, number: "37", squadTier: "Youth Academy",       category: "YOUTH ACADEMY",     image: "/assets/imgs/players/_IXL5782.png" },
-];
-
-interface CoachItem {
+export interface CoachItem {
   id: number;
   name: string;
   role: string;
+  department?: string;
+  credential?: string;
   image: string;
+  bio?: string;
+  order?: number;
 }
 
-const coachesList: CoachItem[] = [
-  { id: 1, name: "Ashwin",      role: "Under 17 Coach",         image: "/assets/imgs/coaches/coach-5.png" },
-  { id: 2, name: "Pranesh",     role: "Under 11 & Under 15 Coach", image: "/assets/imgs/coaches/coach-3.png" },
-  { id: 3, name: "Rajib",       role: "Under 13 Coach",         image: "/assets/imgs/coaches/coach-1.png" },
-  { id: 4, name: "Kalyan",      role: "Under 9 Coach",          image: "/assets/imgs/coaches/coach-6.png" },
-  { id: 5, name: "Miruthika",   role: "Under 7 Coach",          image: "/assets/imgs/coaches/coach-4.png" },
-  { id: 6, name: "Amiyo Halder",role: "Team Physio",            image: "/assets/imgs/coaches/coach-2.png" },
-];
-
 const tierColors: Record<string, string> = {
-  "Senior First Team":  "#1B4193",
-  "Development Squad":  "#16a34a",
-  "Youth Academy":      "#b45309",
+  "Senior First Team": "#1B4193",
+  "Development Squad": "#16a34a",
+  "Youth Academy": "#b45309",
 };
 
 export default function PlayersPage() {
   const [selectedCohort, setSelectedCohort] = useState<Cohort>("ALL");
+  const [playersList, setPlayersList] = useState<PlayerItem[]>(initialPlayersData as PlayerItem[]);
+  const [coachesList, setCoachesList] = useState<CoachItem[]>(initialCoachesData as CoachItem[]);
+
+  useEffect(() => {
+    async function fetchFreshData() {
+      try {
+        const [resP, resC] = await Promise.all([
+          fetch("/api/admin/players"),
+          fetch("/api/admin/coaches"),
+        ]);
+        if (resP.ok) {
+          const pData = await resP.json();
+          if (Array.isArray(pData) && pData.length > 0) {
+            setPlayersList(pData);
+          }
+        }
+        if (resC.ok) {
+          const cData = await resC.json();
+          if (Array.isArray(cData) && cData.length > 0) {
+            setCoachesList(cData.sort((a: CoachItem, b: CoachItem) => (a.order || 0) - (b.order || 0)));
+          }
+        }
+      } catch (err) {
+        // Fallback to initial static JSON
+      }
+    }
+    fetchFreshData();
+  }, []);
 
   const filteredPlayers =
     selectedCohort === "ALL"
@@ -137,46 +126,62 @@ export default function PlayersPage() {
             {filteredPlayers.map((player) => (
               <div
                 key={player.id}
-                className="group bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-xl hover:border-[#1B4193]/50 transition-all duration-300 flex flex-col"
+                className="group bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-xl hover:border-[#1B4193]/50 transition-all duration-300 flex flex-col justify-between"
               >
-                {/* Image — portrait card */}
-                <div className="relative aspect-[3/3.8] w-full overflow-hidden bg-gray-100">
-                  <Image
-                    src={player.image}
-                    alt={`BSSFC Player #${player.number}`}
-                    fill
-                    className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 17vw"
-                  />
+                <div>
+                  {/* Image — portrait card */}
+                  <div className="relative aspect-[3/3.8] w-full overflow-hidden bg-gray-100">
+                    <Image
+                      src={player.image || "/assets/imgs/clubs/Player1.jpeg"}
+                      alt={player.name || `BSSFC Player #${player.number}`}
+                      fill
+                      className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 17vw"
+                    />
 
-                  {/* Dark gradient at bottom */}
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-[#11123c]/90 via-transparent to-transparent"
-                    aria-hidden
-                  />
+                    {/* Dark gradient at bottom */}
+                    <div
+                      className="absolute inset-0 bg-gradient-to-t from-[#11123c]/90 via-transparent to-transparent"
+                      aria-hidden
+                    />
 
-                  {/* Jersey number — top right */}
-                  <div className="absolute top-2 right-2 font-display font-black text-2xl text-white/90 drop-shadow-md leading-none">
-                    #{player.number}
+                    {/* Jersey number — top right */}
+                    <div className="absolute top-2 right-2 font-display font-black text-2xl text-white/90 drop-shadow-md leading-none">
+                      #{player.number}
+                    </div>
+
+                    {/* Squad tier pill — bottom */}
+                    <div className="absolute bottom-2 left-2 right-2">
+                      <span
+                        className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded inline-block"
+                        style={{
+                          background: tierColors[player.squadTier] ?? "#1B4193",
+                          color: "#fff",
+                        }}
+                      >
+                        {player.squadTier}
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Squad tier pill — bottom */}
-                  <div className="absolute bottom-2 left-2 right-2">
-                    <span
-                      className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded inline-block"
-                      style={{
-                        background: tierColors[player.squadTier] ?? "#1B4193",
-                        color: "#fff",
-                      }}
-                    >
-                      {player.squadTier}
-                    </span>
+                  {/* Player Name & Position */}
+                  <div className="p-2.5 pb-1">
+                    <h3 className="font-display font-black text-xs sm:text-sm uppercase text-[#11123c] truncate group-hover:text-[#1B4193] transition-colors">
+                      {player.name || `Player #${player.number}`}
+                    </h3>
+                    {player.position && (
+                      <p className="text-[10px] font-bold text-[#1B4193] uppercase tracking-wider truncate">
+                        {player.position}
+                      </p>
+                    )}
                   </div>
                 </div>
 
                 {/* Card footer */}
-                <div className="px-3 py-3 flex items-center justify-between border-t border-gray-100">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">India 🇮🇳</span>
+                <div className="px-2.5 py-2 flex items-center justify-between border-t border-gray-100 mt-1">
+                  <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">
+                    {player.nationality || "India"}
+                  </span>
                   <Link
                     href="/contact"
                     className="text-[9px] font-black uppercase tracking-wider text-[#1B4193] hover:text-[#e9d319] transition-colors"

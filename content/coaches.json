@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "name": "Ashwin",
+    "role": "Under 17 Coach",
+    "department": "ELITE YOUTH SQUAD (U17)",
+    "credential": "Senior Youth Development Coach",
+    "image": "/assets/imgs/coaches/coach-5.png",
+    "bio": "Prepares advanced academy athletes for high-intensity competitive circuits, state championships, and senior first-team transition.",
+    "order": 1
+  },
+  {
+    "id": 2,
+    "name": "Pranesh",
+    "role": "Under 11 & Under 15 Coach",
+    "department": "YOUTH ACADEMY (U11 & U15)",
+    "credential": "Youth Football Specialist",
+    "image": "/assets/imgs/coaches/coach-3.png",
+    "bio": "Directs foundational ball mastery, positional discipline, and game awareness across Under 11 and Under 15 cohorts.",
+    "order": 2
+  },
+  {
+    "id": 3,
+    "name": "Rajib",
+    "role": "Under 13 Coach",
+    "department": "JUNIOR SQUAD TRAINING (U13)",
+    "credential": "Licensed Youth Coach",
+    "image": "/assets/imgs/coaches/coach-1.png",
+    "bio": "Leads technical development, tactical transitions, and match preparation for the Under 13 youth squad.",
+    "order": 3
+  },
+  {
+    "id": 4,
+    "name": "Kalyan",
+    "role": "Under 9 Coach",
+    "department": "FOUNDATION COHORTS (U9)",
+    "credential": "Junior Academy Coach",
+    "image": "/assets/imgs/coaches/coach-6.png",
+    "bio": "Mentors emerging talent in core football techniques, small-sided game transitions, and athletic agility for the Under 9 cohort.",
+    "order": 4
+  },
+  {
+    "id": 5,
+    "name": "Miruthika",
+    "role": "Under 7 Coach",
+    "department": "GRASSROOTS DEVELOPMENT (U7)",
+    "credential": "Grassroots Football Specialist",
+    "image": "/assets/imgs/coaches/coach-4.png",
+    "bio": "Focuses on motor skill coordination, joyful engagement, and foundational ball familiarity for our youngest Under 7 players.",
+    "order": 5
+  },
+  {
+    "id": 6,
+    "name": "Amiyo Halder",
+    "role": "Team Physio",
+    "department": "SPORTS MEDICINE & PHYSIO",
+    "credential": "Team Physiotherapist",
+    "image": "/assets/imgs/coaches/coach-2.png",
+    "bio": "Oversees athlete conditioning, pitchside injury management, rehabilitation protocols, and recovery telemetry.",
+    "order": 6
+  }
+]
