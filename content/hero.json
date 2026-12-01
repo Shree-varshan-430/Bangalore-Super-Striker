@@ -10,24 +10,6 @@
     "objectPosition": "object-cover object-[center_top] sm:object-[center_12%]"
   },
   {
-    "id": "ad-tournament-2026",
-    "image": "/assets/imgs/banner/youth-tournament-2026.jpg",
-    "eyebrow": "TOURNAMENT ALERT • 12TH DEC 2026",
-    "heading": "YOUTH FOOTBALL TOURNAMENT 2026",
-    "body": "Under 15 & Under 17 7-a-side League-cum-Knockout Championship at BSSFC Centre of Excellence. Cash prize, trophies & medals! Entry fee ₹1,199. Only 8 slots available — register before 5th Dec.",
-    "cta": {
-      "label": "REGISTER TEAM (₹1,199)",
-      "href": "https://wa.me/919655706282?text=Hello%20BSSFC,%20I%20want%20to%20register%20our%20team%20for%20the%20Youth%20Football%20Tournament%202026"
-    },
-    "secondaryCta": {
-      "label": "CALL: +91 9655706282",
-      "href": "tel:+919655706282"
-    },
-    "isAd": true,
-    "active": true,
-    "objectPosition": "object-cover object-[center_top]"
-  },
-  {
     "id": 2,
     "image": "/assets/imgs/main-slider/image-2.jpg",
     "eyebrow": "We Are BSSFC",
