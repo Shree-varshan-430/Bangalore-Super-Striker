@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HeroCarousel from "@/components/home/HeroCarousel";
+import ScrollPopupAd from "@/components/home/ScrollPopupAd";
 import MatchStrip from "@/components/home/MatchStrip";
 import PromoBanner from "@/components/home/PromoBanner";
 import CauseBanner from "@/components/home/CauseBanner";
@@ -24,6 +25,9 @@ export default function HomePage() {
     <>
       {/* A. Hero carousel */}
       <HeroCarousel />
+
+      {/* Scroll-triggered Dynamic Popup Ad */}
+      <ScrollPopupAd />
 
       {/* B. Match strip */}
       <div id="fixtures">

@@ -117,12 +117,26 @@ type VideoItem = {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"overview" | "banners" | "results" | "news" | "achievements" | "players" | "coaches" | "gallery" | "videos" | "security">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "banners" | "popup" | "results" | "news" | "achievements" | "players" | "coaches" | "gallery" | "videos" | "security">("overview");
   const [loading, setLoading] = useState(true);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Data states
   const [heroSlides, setHeroSlides] = useState<HeroSlideRecord[]>([]);
+  const [popupAd, setPopupAd] = useState<{
+    enabled: boolean;
+    image: string;
+    title: string;
+    ctaLabel: string;
+    ctaHref: string;
+  }>({
+    enabled: true,
+    image: "",
+    title: "",
+    ctaLabel: "",
+    ctaHref: "",
+  });
+  const [savingPopup, setSavingPopup] = useState(false);
   const [news, setNews] = useState<NewsItem[]>([]);
   const [fixtures, setFixtures] = useState<FixtureData | null>(null);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
@@ -273,7 +287,7 @@ export default function AdminDashboardPage() {
 
   const fetchAllData = async () => {
     try {
-      const [resNews, resFix, resGal, resVid, resAch, resPly, resCoa, resHero] = await Promise.all([
+      const [resNews, resFix, resGal, resVid, resAch, resPly, resCoa, resHero, resPopup] = await Promise.all([
         fetch("/api/admin/news"),
         fetch("/api/admin/results"),
         fetch("/api/admin/gallery"),
@@ -282,8 +296,9 @@ export default function AdminDashboardPage() {
         fetch("/api/admin/players"),
         fetch("/api/admin/coaches"),
         fetch("/api/admin/hero"),
+        fetch("/api/admin/popup-ad"),
       ]);
-      const [dataNews, dataFix, dataGal, dataVid, dataAch, dataPly, dataCoa, dataHero] = await Promise.all([
+      const [dataNews, dataFix, dataGal, dataVid, dataAch, dataPly, dataCoa, dataHero, dataPopup] = await Promise.all([
         resNews.json(),
         resFix.json(),
         resGal.json(),
@@ -292,6 +307,7 @@ export default function AdminDashboardPage() {
         resPly.json(),
         resCoa.json(),
         resHero.json(),
+        resPopup.json(),
       ]);
       setNews(dataNews || []);
       setFixtures(dataFix || null);
@@ -301,6 +317,15 @@ export default function AdminDashboardPage() {
       setPlayers(dataPly || []);
       setCoaches(dataCoa || []);
       setHeroSlides(dataHero || []);
+      if (dataPopup) {
+        setPopupAd({
+          enabled: Boolean(dataPopup.enabled),
+          image: dataPopup.image || "",
+          title: dataPopup.title || "",
+          ctaLabel: dataPopup.ctaLabel || "",
+          ctaHref: dataPopup.ctaHref || "",
+        });
+      }
     } catch (err) {
       showStatus("Error loading data", "error");
     }
@@ -311,7 +336,34 @@ export default function AdminDashboardPage() {
     router.push("/admin/login");
   };
 
-  const handleImageUpload = async (file: File, target: "news" | "gallery" | "poster") => {
+  const handleSavePopupAd = async (e?: React.FormEvent, overrideEnabled?: boolean) => {
+    if (e) e.preventDefault();
+    setSavingPopup(true);
+    try {
+      const payload = {
+        ...popupAd,
+        enabled: overrideEnabled !== undefined ? overrideEnabled : popupAd.enabled,
+      };
+      const res = await fetch("/api/admin/popup-ad", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error("Failed to update popup ad");
+      setPopupAd(payload);
+      showStatus(
+        payload.enabled
+          ? "Scroll Popup Ad enabled & updated on live homepage!"
+          : "Scroll Popup Ad disabled on homepage."
+      );
+    } catch (err: any) {
+      showStatus(err.message || "Error saving popup ad", "error");
+    } finally {
+      setSavingPopup(false);
+    }
+  };
+
+  const handleImageUpload = async (file: File, target: "news" | "gallery" | "poster" | "popup") => {
     setUploadingImage(true);
     try {
       const formData = new FormData();
@@ -327,6 +379,8 @@ export default function AdminDashboardPage() {
         setNewsForm((prev) => ({ ...prev, image: data.url }));
       } else if (target === "gallery") {
         setGalleryForm((prev) => ({ ...prev, src: data.url }));
+      } else if (target === "popup") {
+        setPopupAd((prev) => ({ ...prev, image: data.url }));
       } else if (target === "poster") {
         setFixtures((prev) =>
           prev
@@ -657,6 +711,29 @@ export default function AdminDashboardPage() {
             </div>
             <span className="text-[10px] bg-[#e9d319] text-[#11123c] px-2 py-0.5 rounded font-black">
               {heroSlides.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("popup")}
+            className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-display font-black text-xs uppercase tracking-wider transition-all text-left cursor-pointer ${
+              activeTab === "popup"
+                ? "bg-[#1B4193] text-white shadow-md"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <Sparkles size={17} />
+              <span>Scroll Popup Ad</span>
+            </div>
+            <span
+              className={`text-[10px] px-2 py-0.5 rounded font-black ${
+                popupAd.enabled
+                  ? "bg-emerald-400 text-[#11123c]"
+                  : "bg-gray-200 text-gray-600"
+              }`}
+            >
+              {popupAd.enabled ? "ON" : "OFF"}
             </span>
           </button>
 
@@ -1131,6 +1208,155 @@ export default function AdminDashboardPage() {
               onRefresh={fetchAllData}
               showStatus={showStatus}
             />
+          )}
+
+          {/* ================= SECTION: SCROLL POPUP AD ================= */}
+          {activeTab === "popup" && (
+            <div className="space-y-6">
+              <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#1B4193] bg-[#1B4193]/10 px-3 py-1 rounded-full inline-block mb-2">
+                    APPEARS ON SCROLL AFTER HERO SECTION
+                  </span>
+                  <h2 className="font-display font-black text-xl uppercase tracking-tight text-[#11123c]">
+                    Dynamic Scroll Popup Ad
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-1 max-w-xl leading-relaxed">
+                    Automatically pops up once visitors scroll past the homepage hero section, with a prominent close button. Toggle it on or off anytime.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleSavePopupAd(undefined, !popupAd.enabled)}
+                  disabled={savingPopup}
+                  className={`px-5 py-3 rounded-xl font-display font-black text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer shrink-0 ${
+                    popupAd.enabled
+                      ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                      : "bg-gray-200 hover:bg-gray-300 text-gray-800"
+                  }`}
+                >
+                  {popupAd.enabled ? "Popup Ad: ENABLED (Click to Disable)" : "Popup Ad: DISABLED (Click to Enable)"}
+                </button>
+              </div>
+
+              <form onSubmit={(e) => handleSavePopupAd(e)} className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-xs space-y-6">
+                {/* Image Upload & Preview */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    Advertisement Poster Image *
+                  </label>
+                  <div className="flex flex-col md:flex-row items-start gap-5">
+                    <div className="relative w-full md:w-72 aspect-[3/2] rounded-xl overflow-hidden border border-gray-300 bg-[#070b19] shrink-0">
+                      {popupAd.image ? (
+                        <Image
+                          src={popupAd.image}
+                          alt="Popup Ad Preview"
+                          fill
+                          unoptimized
+                          className="object-contain"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">
+                          No image selected
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 w-full space-y-3">
+                      <input
+                        type="text"
+                        value={popupAd.image}
+                        onChange={(e) => setPopupAd((prev) => ({ ...prev, image: e.target.value }))}
+                        placeholder="/assets/imgs/banner/youth-tournament-2026.jpg"
+                        className="w-full px-4 py-2.5 text-sm font-mono border border-gray-300 rounded-xl"
+                      />
+                      <div className="flex flex-wrap items-center gap-3">
+                        <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#11123c] hover:bg-[#1B4193] text-[#e9d319] font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors">
+                          <Upload size={14} />
+                          <span>{uploadingImage ? "Uploading..." : "Upload Ad Image"}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleImageUpload(file, "popup");
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Optional Title & CTA */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                      Title (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={popupAd.title}
+                      onChange={(e) => setPopupAd((prev) => ({ ...prev, title: e.target.value }))}
+                      placeholder="Youth Football Tournament 2026"
+                      className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                      Button Label (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={popupAd.ctaLabel}
+                      onChange={(e) => setPopupAd((prev) => ({ ...prev, ctaLabel: e.target.value }))}
+                      placeholder="Register on WhatsApp"
+                      className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                      Button Link URL (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={popupAd.ctaHref}
+                      onChange={(e) => setPopupAd((prev) => ({ ...prev, ctaHref: e.target.value }))}
+                      placeholder="https://wa.me/919655706282 or /contact"
+                      className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl"
+                    />
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-3 p-3.5 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={popupAd.enabled}
+                    onChange={(e) => setPopupAd((prev) => ({ ...prev, enabled: e.target.checked }))}
+                    className="w-4 h-4 accent-[#11123c] cursor-pointer"
+                  />
+                  <div>
+                    <span className="block text-xs font-black uppercase text-[#11123c]">
+                      Enable Popup Ad on Homepage
+                    </span>
+                    <span className="block text-[11px] text-gray-500">
+                      Uncheck this anytime to turn off the scroll popup ad without deleting your uploaded image.
+                    </span>
+                  </div>
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={savingPopup}
+                  className="px-8 py-3.5 bg-[#1B4193] text-white hover:bg-[#e9d319] hover:text-[#11123c] font-display font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                >
+                  <Save size={16} />
+                  <span>{savingPopup ? "Saving..." : "Save Popup Ad Settings"}</span>
+                </button>
+              </form>
+            </div>
           )}
 
           {/* ================= SECTION 1: MATCH STRIP (AFTER HERO) ================= */}
