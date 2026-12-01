@@ -92,6 +92,7 @@ type FixtureData = {
   broadcast?: {
     venue: string;
     channel: string;
+    poster?: string;
   };
 };
 
@@ -310,7 +311,7 @@ export default function AdminDashboardPage() {
     router.push("/admin/login");
   };
 
-  const handleImageUpload = async (file: File, target: "news" | "gallery") => {
+  const handleImageUpload = async (file: File, target: "news" | "gallery" | "poster") => {
     setUploadingImage(true);
     try {
       const formData = new FormData();
@@ -324,8 +325,21 @@ export default function AdminDashboardPage() {
 
       if (target === "news") {
         setNewsForm((prev) => ({ ...prev, image: data.url }));
-      } else {
+      } else if (target === "gallery") {
         setGalleryForm((prev) => ({ ...prev, src: data.url }));
+      } else if (target === "poster") {
+        setFixtures((prev) =>
+          prev
+            ? {
+                ...prev,
+                broadcast: {
+                  venue: prev.broadcast?.venue || "TBA",
+                  channel: prev.broadcast?.channel || "STADIUM & BROADCAST",
+                  poster: data.url,
+                },
+              }
+            : prev
+        );
       }
       showStatus("Image uploaded successfully!");
     } catch (err: any) {
@@ -1184,15 +1198,27 @@ export default function AdminDashboardPage() {
                     </span>
                   </div>
 
-                  {/* Box 3: Stadium & Broadcast */}
-                  <div className="md:col-span-4 p-5 flex flex-col items-center justify-center text-center bg-[#25265e] text-white">
-                    <span className="font-display font-black text-xl uppercase tracking-wider text-white">
-                      {fixtures.broadcast?.venue || "TBA"}
-                    </span>
-                    <span className="text-[10px] font-semibold text-white/70 uppercase mt-1">
-                      {fixtures.broadcast?.channel || "STADIUM & BROADCAST"}
-                    </span>
-                  </div>
+                  {/* Box 3: Stadium & Broadcast / Poster */}
+                  {fixtures.broadcast?.poster ? (
+                    <div className="md:col-span-4 relative min-h-[140px] bg-[#11123C] overflow-hidden">
+                      <Image
+                        src={fixtures.broadcast.poster}
+                        alt="Card 3 Poster Preview"
+                        fill
+                        unoptimized
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="md:col-span-4 p-5 flex flex-col items-center justify-center text-center bg-[#25265e] text-white">
+                      <span className="font-display font-black text-xl uppercase tracking-wider text-white">
+                        {fixtures.broadcast?.venue || "TBA"}
+                      </span>
+                      <span className="text-[10px] font-semibold text-white/70 uppercase mt-1">
+                        {fixtures.broadcast?.channel || "STADIUM & BROADCAST"}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1369,6 +1395,7 @@ export default function AdminDashboardPage() {
                         setFixtures({
                           ...fixtures,
                           broadcast: {
+                            ...fixtures.broadcast,
                             venue: e.target.value,
                             channel: fixtures.broadcast?.channel || "STADIUM & BROADCAST",
                           },
@@ -1390,6 +1417,7 @@ export default function AdminDashboardPage() {
                         setFixtures({
                           ...fixtures,
                           broadcast: {
+                            ...fixtures.broadcast,
                             venue: fixtures.broadcast?.venue || "TBA",
                             channel: e.target.value,
                           },
@@ -1398,6 +1426,59 @@ export default function AdminDashboardPage() {
                       placeholder="STADIUM & BROADCAST"
                       className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl"
                     />
+                  </div>
+
+                  {/* Card 3 Image-Only Poster Upload */}
+                  <div className="md:col-span-2 p-4 rounded-xl bg-gray-50 border border-gray-200">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#11123c] mb-2">
+                      Card 3: Poster Image (Displays Image Only + Corner Eye Popup)
+                    </label>
+                    <div className="flex flex-wrap items-center gap-4">
+                      {fixtures.broadcast?.poster && (
+                        <div className="relative w-28 h-20 rounded-lg overflow-hidden border border-gray-300 bg-[#11123C] shrink-0">
+                          <Image
+                            src={fixtures.broadcast.poster}
+                            alt="Uploaded Card 3 Poster"
+                            fill
+                            unoptimized
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#11123c] hover:bg-[#1B4193] text-[#e9d319] font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors">
+                          <Upload size={14} />
+                          <span>{uploadingImage ? "Uploading..." : "Upload Poster Image"}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleImageUpload(file, "poster");
+                            }}
+                          />
+                        </label>
+                        {fixtures.broadcast?.poster && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFixtures({
+                                ...fixtures,
+                                broadcast: {
+                                  venue: fixtures.broadcast?.venue || "TBA",
+                                  channel: fixtures.broadcast?.channel || "STADIUM & BROADCAST",
+                                  poster: "",
+                                },
+                              })
+                            }
+                            className="px-3 py-2.5 rounded-xl bg-white border border-gray-300 text-xs font-bold uppercase text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          >
+                            Remove Poster
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
