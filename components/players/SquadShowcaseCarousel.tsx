@@ -130,7 +130,7 @@ export default function SquadShowcaseCarousel({
         </div>
 
         {/* 3-Player Stage: Small Distant Side Players Wide Apart + Large Focused Center Captain/Hero */}
-        <div className="relative z-10 container-site max-w-7xl mx-auto px-12 sm:px-20 lg:px-24 pt-2 pb-4 sm:pb-5 flex items-end justify-center md:justify-between flex-1">
+        <div className="relative z-10 w-full max-w-[1560px] mx-auto px-4 sm:px-14 lg:px-16 pt-2 pb-4 sm:pb-5 flex items-end justify-center md:justify-between flex-1">
           {/* LEFT SIDE PLAYER (Smaller & Set Back on Pitch with Clear Gap) */}
           {leftPlayer ? (
             <button

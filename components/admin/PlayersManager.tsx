@@ -29,6 +29,7 @@ export type PlayerRecord = {
   id: number;
   name: string;
   number: string;
+  isCaptain?: boolean;
   squadTier: string;
   category: "SENIOR SQUAD" | "DEVELOPMENT SQUAD" | "YOUTH ACADEMY";
   position: string;
@@ -65,6 +66,7 @@ export default function PlayersManager({
   const [form, setForm] = useState<{
     name: string;
     number: string;
+    isCaptain: boolean;
     squadTier: string;
     category: "SENIOR SQUAD" | "DEVELOPMENT SQUAD" | "YOUTH ACADEMY";
     position: string;
@@ -74,6 +76,7 @@ export default function PlayersManager({
   }>({
     name: "",
     number: "",
+    isCaptain: false,
     squadTier: "Senior First Team",
     category: "SENIOR SQUAD",
     position: "",
@@ -87,6 +90,7 @@ export default function PlayersManager({
     setForm({
       name: "",
       number: "",
+      isCaptain: false,
       squadTier: "Senior First Team",
       category: "SENIOR SQUAD",
       position: "",
@@ -102,6 +106,7 @@ export default function PlayersManager({
     setForm({
       name: player.name || `Player #${player.number}`,
       number: player.number,
+      isCaptain: Boolean(player.isCaptain),
       squadTier: player.squadTier,
       category: player.category,
       position: player.position || "",
@@ -110,6 +115,30 @@ export default function PlayersManager({
       image: player.image || "/assets/imgs/clubs/Player1.jpeg",
     });
     setModalOpen(true);
+  };
+
+  const handleToggleCaptain = async (player: PlayerRecord) => {
+    const nextState = !player.isCaptain;
+    try {
+      const res = await fetch("/api/admin/players", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: player.id,
+          isCaptain: nextState,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to update captain");
+      showStatus(
+        nextState
+          ? `${player.name || `Player #${player.number}`} set as ${player.category} Captain (centered on Teams page)!`
+          : `Removed captain status from ${player.name || `Player #${player.number}`}`
+      );
+      onRefresh();
+    } catch (err: any) {
+      showStatus(err.message || "Failed to toggle captain", "error");
+    }
   };
 
   const handleImageUpload = async (file: File) => {
@@ -403,8 +432,8 @@ export default function PlayersManager({
                     #{player.number}
                   </div>
 
-                  {/* Tier Pill */}
-                  <div className="absolute bottom-2 left-2">
+                  {/* Tier & Captain Pills */}
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1">
                     <span
                       className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded text-white shadow-xs"
                       style={{
@@ -413,6 +442,11 @@ export default function PlayersManager({
                     >
                       {player.squadTier}
                     </span>
+                    {player.isCaptain && (
+                      <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#e9d319] text-[#11123c] shadow-xs">
+                        CAPTAIN (C)
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -432,9 +466,18 @@ export default function PlayersManager({
 
               {/* Action Buttons */}
               <div className="p-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold text-gray-400 uppercase">
-                  {player.nationality || "India"}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => handleToggleCaptain(player)}
+                  className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                    player.isCaptain
+                      ? "bg-[#e9d319] text-[#11123c] shadow-xs hover:bg-[#d4bf12]"
+                      : "bg-white text-gray-600 border border-gray-200 hover:border-[#11123c] hover:text-[#11123c]"
+                  }`}
+                  title={player.isCaptain ? "Remove Captain" : `Set as ${player.category} Captain`}
+                >
+                  {player.isCaptain ? "★ Captain" : "Set Captain"}
+                </button>
 
                 <div className="flex items-center gap-1.5">
                   <button
@@ -663,6 +706,24 @@ export default function PlayersManager({
                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-[#11123c] focus:outline-none focus:ring-2 focus:ring-[#1B4193] resize-none"
                 />
               </div>
+
+              {/* Captain Toggle inside Modal */}
+              <label className="flex items-center gap-3 p-3 rounded-xl bg-[#F8F9FC] border border-gray-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.isCaptain}
+                  onChange={(e) => setForm({ ...form, isCaptain: e.target.checked })}
+                  className="w-4 h-4 accent-[#11123c] cursor-pointer"
+                />
+                <div>
+                  <span className="block text-xs font-black uppercase text-[#11123c]">
+                    Squad Captain (C)
+                  </span>
+                  <span className="block text-[11px] text-gray-500">
+                    Automatically centers this player on the Teams page first frame for their squad.
+                  </span>
+                </div>
+              </label>
 
               {/* Submit Buttons */}
               <div className="pt-4 border-t border-gray-150 flex items-center justify-end gap-3">

@@ -9,6 +9,7 @@ export interface PlayerRecord {
   id: number;
   name: string;
   number: string;
+  isCaptain?: boolean;
   squadTier: string;
   category: "SENIOR SQUAD" | "DEVELOPMENT SQUAD" | "YOUTH ACADEMY";
   position: string;
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { name, number, squadTier, category, position, bio, nationality, image } = body;
+    const { name, number, isCaptain, squadTier, category, position, bio, nationality, image } = body;
 
     if (!number || !String(number).trim()) {
       return NextResponse.json({ error: "Jersey number is required" }, { status: 400 });
@@ -56,16 +57,24 @@ export async function POST(request: Request) {
         ? category
         : "DEVELOPMENT SQUAD";
 
-    const players = getPlayers();
+    let players = getPlayers();
     const nextId =
       players.length > 0 ? Math.max(...players.map((p) => Number(p.id) || 0)) + 1 : 1;
 
     const formattedNumber = String(number).trim().padStart(2, "0");
+    const makeCaptain = Boolean(isCaptain);
+
+    if (makeCaptain) {
+      players = players.map((p) =>
+        p.category === validCategory ? { ...p, isCaptain: false } : p
+      );
+    }
 
     const newPlayer: PlayerRecord = {
       id: nextId,
       name: name?.trim() || `Player #${formattedNumber}`,
       number: formattedNumber,
+      isCaptain: makeCaptain,
       squadTier: squadTier?.trim() || (validCategory === "SENIOR SQUAD" ? "Senior First Team" : validCategory === "YOUTH ACADEMY" ? "Youth Academy" : "Development Squad"),
       category: validCategory,
       position: position?.trim() || "Squad Athlete",
@@ -92,13 +101,13 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-    const { id, name, number, squadTier, category, position, bio, nationality, image } = body;
+    const { id, name, number, isCaptain, squadTier, category, position, bio, nationality, image } = body;
 
     if (id === undefined || id === null) {
       return NextResponse.json({ error: "Player ID is required" }, { status: 400 });
     }
 
-    const players = getPlayers();
+    let players = getPlayers();
     const index = players.findIndex((item) => Number(item.id) === Number(id));
 
     if (index === -1) {
@@ -106,17 +115,28 @@ export async function PUT(request: Request) {
     }
 
     const existing = players[index];
+    const targetCategory =
+      category === "SENIOR SQUAD" || category === "DEVELOPMENT SQUAD" || category === "YOUTH ACADEMY"
+        ? category
+        : existing.category;
     const formattedNumber = number !== undefined ? String(number).trim().padStart(2, "0") : existing.number;
+    const nextCaptain = isCaptain !== undefined ? Boolean(isCaptain) : Boolean(existing.isCaptain);
+
+    if (nextCaptain) {
+      players = players.map((p) =>
+        p.category === targetCategory && Number(p.id) !== Number(id)
+          ? { ...p, isCaptain: false }
+          : p
+      );
+    }
 
     players[index] = {
       ...existing,
       name: name?.trim() !== undefined ? name.trim() : existing.name,
       number: formattedNumber,
+      isCaptain: nextCaptain,
       squadTier: squadTier?.trim() || existing.squadTier,
-      category:
-        category === "SENIOR SQUAD" || category === "DEVELOPMENT SQUAD" || category === "YOUTH ACADEMY"
-          ? category
-          : existing.category,
+      category: targetCategory,
       position: position?.trim() !== undefined ? position.trim() : existing.position,
       bio: bio?.trim() !== undefined ? bio.trim() : existing.bio,
       nationality: nationality?.trim() || existing.nationality,
