@@ -91,14 +91,12 @@ export default function ReachSection() {
                 >
                   <Icon size={22} style={{ color: accent }} />
                 </div>
-                <span
-                  className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full"
-                  style={{
-                    background: `${accent}18`,
-                    color: accent === "#e9d319" ? "#11123c" : accent,
-                    border: `1px solid ${accent}40`,
-                  }}
-                >
+                <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[#11123c]">
+                  <span
+                    className="w-4 h-[2px] shrink-0"
+                    style={{ background: accent }}
+                    aria-hidden
+                  />
                   BSSFC
                 </span>
               </div>

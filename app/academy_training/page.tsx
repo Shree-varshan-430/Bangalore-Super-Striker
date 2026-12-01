@@ -204,12 +204,18 @@ export default function AcademyTrainingPage() {
         </div>
       </section>
 
-      {/* Private Training & Fitness sections */}
-      <section className="section-py">
+      {/* Private Training & Fitness sections — Alternating Royal Navy surface */}
+      <section className="section-py" style={{ background: "var(--secondary-navy, #25265e)" }}>
         <div className="container-site max-w-5xl">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {privateSections.map(({ title, items, callout }) => (
-              <div key={title} className="bg-white border border-gray-100 shadow-sm p-8">
+            {privateSections.map(({ title, items, callout }, idx) => (
+              <div
+                key={title}
+                className="bg-white border-l-4 shadow-xl p-8"
+                style={{
+                  borderColor: idx === 0 ? "var(--bssfc-gold)" : "var(--action-cyan, #00B8E0)",
+                }}
+              >
                 <h3 className="text-base font-black uppercase tracking-wide mb-5" style={{ color: "var(--bssfc-navy)", fontFamily: "var(--font-montserrat, Montserrat, sans-serif)" }}>
                   {title}
                 </h3>

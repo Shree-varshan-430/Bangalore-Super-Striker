@@ -141,11 +141,11 @@ export default function ProgramsPage() {
         </div>
       </section>
 
-      {/* Private Training callout */}
-      <section className="section-py bg-gray-50">
+      {/* Private Training callout — Alternating Royal Navy surface */}
+      <section className="section-py" style={{ background: "var(--secondary-navy, #25265e)" }}>
         <div className="container-site max-w-5xl">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-white shadow-sm p-8 border-l-4" style={{ borderColor: "var(--bssfc-gold)" }}>
+            <div className="bg-white shadow-xl p-8 border-l-4" style={{ borderColor: "var(--bssfc-gold)" }}>
               <h3 className="text-base font-black uppercase tracking-wide mb-4" style={{ color: "var(--bssfc-navy)", fontFamily: "var(--font-montserrat, Montserrat, sans-serif)" }}>
                 Private Training
               </h3>
@@ -162,7 +162,7 @@ export default function ProgramsPage() {
               <Link href="/contact" className="btn-primary text-xs">CONTACT NOW</Link>
             </div>
 
-            <div className="bg-white shadow-sm p-8 border-l-4" style={{ borderColor: "var(--bssfc-navy)" }}>
+            <div className="bg-white shadow-xl p-8 border-l-4" style={{ borderColor: "var(--action-cyan, #00B8E0)" }}>
               <h3 className="text-base font-black uppercase tracking-wide mb-4" style={{ color: "var(--bssfc-navy)", fontFamily: "var(--font-montserrat, Montserrat, sans-serif)" }}>
                 Fitness / Nutrition
               </h3>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageHero from "@/components/layout/PageHero";
 import Image from "next/image";
 import Link from "next/link";
-import { Award, ShieldCheck, CheckCircle2, Sparkles, Users, Trophy } from "lucide-react";
+import { Award, ShieldCheck, CheckCircle2, Users, Trophy } from "lucide-react";
 import coachesData from "@/content/coaches.json";
 import CoachingStaffGrid from "@/components/coaches/CoachingStaffGrid";
 
@@ -40,10 +40,12 @@ export default function TechnicalTeamPage() {
         />
 
         <div className="container-site max-w-5xl mx-auto px-4 text-center relative z-10">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#e9d319]/10 border border-[#e9d319]/30 text-[#e9d319] text-[11px] font-black uppercase tracking-[2px] font-display mb-3">
-            <Sparkles size={13} className="text-[#e9d319]" />
-            EXPERT TRAINING &amp; DEDICATED FACULTY
-          </span>
+          <div className="inline-flex items-center justify-center gap-3 mb-3">
+            <span className="w-8 h-[2px] bg-[#e9d319] shrink-0" aria-hidden />
+            <span className="text-[#e9d319] text-[11px] font-black uppercase tracking-[2.5px] font-display">
+              EXPERT TRAINING &amp; DEDICATED FACULTY
+            </span>
+          </div>
 
           <h2 className="text-white text-xl sm:text-2xl md:text-3xl font-black font-display uppercase tracking-tight max-w-3xl mx-auto leading-snug mb-3">
             Professional Football Skill Development Guided by Certified Coaches

@@ -279,13 +279,13 @@ export default function HeroCarousel() {
                 className="max-w-[700px] text-white"
                 style={{ animation: "heroFadeUp 0.5s ease forwards" }}
               >
-                {/* Eyebrow badge */}
-                <div className="inline-flex items-center gap-2 mb-3.5 px-3 py-1 rounded-full bg-[#11123c]/90 border border-[#e9d319]/50 backdrop-blur-xs shadow-md">
+                {/* Eyebrow line + wordings */}
+                <div className="inline-flex items-center gap-3 mb-3">
                   <span
-                    className="w-2 h-2 rounded-full bg-[#e9d319] shadow-[0_0_8px_#e9d319] animate-pulse"
+                    className="w-8 sm:w-10 h-[2.5px] bg-[#e9d319] shrink-0"
                     aria-hidden
                   />
-                  <p className="text-[11px] sm:text-xs font-black uppercase tracking-[2px] text-[#e9d319] font-sans">
+                  <p className="text-[11px] sm:text-xs font-black uppercase tracking-[2.5px] text-[#e9d319] font-sans drop-shadow-sm">
                     {slide.eyebrow}
                   </p>
                 </div>

@@ -39,10 +39,10 @@ export default function PageHero({
 
       {/* Content */}
       <div className="relative z-10 container-site w-full">
-        {/* Subtle gold eyebrow indicator */}
-        <div className="inline-flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-[#11123c]/70 border border-[#e9d319]/40 backdrop-blur-xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#e9d319]" aria-hidden />
-          <span className="text-[10px] font-black uppercase tracking-[2px] text-[#e9d319] font-sans">
+        {/* Subtle gold line + eyebrow wordings */}
+        <div className="inline-flex items-center gap-3 mb-2">
+          <span className="w-8 h-[2px] bg-[#e9d319] shrink-0" aria-hidden />
+          <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[2.5px] text-[#e9d319] font-sans">
             BSSFC OFFICIAL
           </span>
         </div>
