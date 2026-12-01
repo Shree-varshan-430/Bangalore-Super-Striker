@@ -165,9 +165,9 @@ export default function Header() {
             scrolled ? "shadow-md py-1" : "py-2"
           }`}
         >
-          <div className="container-site flex items-center justify-between">
+          <div className="container-site flex items-center justify-between gap-4">
             {/* Logo with Bangalore Crest */}
-            <Link href="/" aria-label="Bangalore Super Strikers FC - Home" className="py-0.5">
+            <Link href="/" aria-label="Bangalore Super Strikers FC - Home" className="py-0.5 shrink-0">
               <Image
                 src="/assets/imgs/crests/bangalore-crest.png"
                 alt="Bangalore Super Strikers FC Crest"
@@ -181,9 +181,9 @@ export default function Header() {
               />
             </Link>
 
-            {/* Desktop Nav Items */}
+            {/* Centered Desktop Nav Items */}
             <nav
-              className="hidden lg:flex items-center gap-6 xl:gap-8"
+              className="hidden lg:flex items-center justify-center gap-6 xl:gap-8 flex-1"
               aria-label="Main navigation"
             >
               {navItems.map((item) =>
@@ -236,26 +236,28 @@ export default function Header() {
                   </Link>
                 )
               )}
+            </nav>
 
-              {/* Book free trial primary CTA */}
+            {/* Right: Book free trial CTA + Mobile hamburger */}
+            <div className="flex items-center shrink-0">
               <Link
                 href="/contact"
-                className="ml-2 inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-[13px] font-black uppercase tracking-wider bg-[#e9d319] text-[#11123c] border-2 border-[#e9d319] hover:bg-[#11123c] hover:text-[#e9d319] hover:border-[#11123c] rounded-sm transition-all duration-200 shadow-sm shrink-0"
+                className="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-[13px] font-black uppercase tracking-wider bg-[#e9d319] text-[#11123c] border-2 border-[#e9d319] hover:bg-[#11123c] hover:text-[#e9d319] hover:border-[#11123c] rounded-sm transition-all duration-200 shadow-sm shrink-0"
               >
                 <CalendarCheck size={15} aria-hidden />
                 <span>Book free trial</span>
               </Link>
-            </nav>
 
-            {/* Mobile hamburger on white bar */}
-            <button
-              className="lg:hidden text-[#11123c] p-2 hover:text-[#1B4193]"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
-              aria-expanded={mobileOpen}
-            >
-              <Menu size={26} />
-            </button>
+              {/* Mobile hamburger on white bar */}
+              <button
+                className="lg:hidden text-[#11123c] p-2 hover:text-[#1B4193]"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={mobileOpen}
+              >
+                <Menu size={26} />
+              </button>
+            </div>
           </div>
         </div>
       </header>
