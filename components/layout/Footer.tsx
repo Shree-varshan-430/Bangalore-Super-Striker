@@ -44,9 +44,9 @@ export default function Footer() {
     <footer
       aria-label="Site footer"
       className="relative font-sans text-white overflow-hidden"
-      style={{ background: "#051933" }}
+      style={{ background: "#070b19" }}
     >
-      {/* Top Curved White/Light Arch Dipping Into Midnight Navy */}
+      {/* Top Curved White/Light Arch Dipping Into Deep Navy */}
       <div className="relative w-full leading-none pointer-events-none select-none">
         <svg
           viewBox="0 0 1440 120"
@@ -60,12 +60,12 @@ export default function Footer() {
           />
         </svg>
 
-        {/* Center Vertical Club Ribbon (Logo Blue & Yellow Only) */}
+        {/* Center Vertical Club Ribbon (#11123C & #e9d319 from BSSFC Crest) */}
         <div className="hidden md:flex flex-col items-center relative z-0 -mt-14">
-          <div className="w-9 h-32 grid grid-cols-3 shadow-md">
-            <div className="bg-[#1B4193]" />
+          <div className="w-9 h-32 grid grid-cols-3 shadow-md border-x border-white/10">
+            <div className="bg-[#11123C]" />
             <div className="bg-[#e9d319]" />
-            <div className="bg-[#1B4193]" />
+            <div className="bg-[#11123C]" />
           </div>
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function Footer() {
           <div className="md:col-span-4 flex flex-col items-center justify-center relative py-2 order-first md:order-none">
             {/* Soft radial glow behind crest */}
             <div
-              className="w-36 h-36 rounded-full bg-[#00B8E0]/15 blur-2xl absolute pointer-events-none"
+              className="w-36 h-36 rounded-full bg-[#11123C]/70 blur-2xl absolute pointer-events-none"
               aria-hidden
             />
             <Link
