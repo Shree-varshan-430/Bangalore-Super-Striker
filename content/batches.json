@@ -1,0 +1,102 @@
+{
+  "centres": [
+    {
+      "id": "attibele",
+      "name": "Attibele — BSSFC Centre of Excellence",
+      "shortName": "Attibele HQ",
+      "area": "Thirumagondanahalli Rd, Attibele / Bommasandra",
+      "surface": "FIFA-Standard Turf & Natural Grass Pitch",
+      "mapsUrl": "https://maps.app.goo.gl/4ozrhvkpGEaU4ZKV7"
+    },
+    {
+      "id": "fiton",
+      "name": "FITON 24/7 Sports Arena",
+      "shortName": "FITON Sports",
+      "area": "Sarjapur / Electronic City Belt, Bangalore",
+      "surface": "Floodlit Multi-Turf Pitch",
+      "mapsUrl": "/contact"
+    },
+    {
+      "id": "dlf",
+      "name": "DLFA Football Arena",
+      "shortName": "DLFA Arena",
+      "area": "Akshayanagar / Bannerghatta Road, Bangalore",
+      "surface": "Synthetic Turf Training Ground",
+      "mapsUrl": "/contact"
+    },
+    {
+      "id": "community",
+      "name": "Community Sports Arena",
+      "shortName": "Community Arena",
+      "area": "East Bangalore Partner Venue",
+      "surface": "Partner Academy Pitch",
+      "mapsUrl": "/contact"
+    }
+  ],
+  "ageGroups": [
+    {
+      "id": "U7",
+      "label": "Under 7 (Ages 5–7)",
+      "focus": "Ball mastery, coordination, movement & joyful small-sided games",
+      "days": "Tue, Thu & Sat (Evening) + Weekend Mornings",
+      "timings": "4:30 PM – 5:45 PM (Weekday) · 7:30 AM – 9:00 AM (Sat/Sun)",
+      "feeSummary": "First trial FREE · Fee card shared by centre (monthly & quarterly plans)"
+    },
+    {
+      "id": "U9",
+      "label": "Under 9 (Ages 7–9)",
+      "focus": "1v1 attacking/defending, passing accuracy & JFL match exposure",
+      "days": "Mon, Wed, Fri & Sat (4 sessions/week)",
+      "timings": "4:30 PM – 6:00 PM · Sat 7:30 AM – 9:30 AM",
+      "feeSummary": "First trial FREE · Fee card shared by centre (monthly & quarterly plans)"
+    },
+    {
+      "id": "U11",
+      "label": "Under 11 (Ages 9–11)",
+      "focus": "Positional awareness, first touch & KSFA Youth Premier League prep",
+      "days": "Mon, Wed, Fri & Sat (4 sessions/week)",
+      "timings": "5:00 PM – 6:30 PM · Sat 7:30 AM – 9:30 AM",
+      "feeSummary": "First trial FREE · Fee card shared by centre (monthly & quarterly plans)"
+    },
+    {
+      "id": "U13",
+      "label": "Under 13 (Ages 11–13)",
+      "focus": "9v9/11v11 transition, tactical principles & DPDL youth competition",
+      "days": "Mon to Sat (up to 5 sessions/week)",
+      "timings": "5:00 PM – 6:45 PM · Weekend Match Days",
+      "feeSummary": "First trial FREE · Merit scholarships available on evaluation"
+    },
+    {
+      "id": "U15",
+      "label": "Under 15 (Ages 13–15)",
+      "focus": "High-tempo pressing, role specialization & State Championship squad",
+      "days": "Mon to Sat (5–6 sessions/week)",
+      "timings": "5:30 PM – 7:15 PM · Morning conditioning slots",
+      "feeSummary": "First trial FREE · Residential & school scholarship pathway open"
+    },
+    {
+      "id": "U17",
+      "label": "Under 17 (Ages 15–17)",
+      "focus": "Tactical video analysis, strength & conditioning, National Youth Cup",
+      "days": "Mon to Sat (6 days/week)",
+      "timings": "6:00 AM – 8:00 AM & 5:30 PM – 7:30 PM",
+      "feeSummary": "First trial FREE · Scholarship & academy stipend evaluation"
+    },
+    {
+      "id": "U20",
+      "label": "Under 20 (Ages 17–20)",
+      "focus": "College/University scholarship integration & KSFA Senior Division prep",
+      "days": "Mon to Sat (6 days/week)",
+      "timings": "6:00 AM – 8:00 AM (First-Team & U20)",
+      "feeSummary": "Trial-based selection · Fee & scholarship structure shared on callback"
+    },
+    {
+      "id": "Senior",
+      "label": "Senior Squad (Ages 20–25)",
+      "focus": "KSFA Super Division, I-League 3rd Division & semi-pro competitive circuit",
+      "days": "Mon to Sat (6 days/week)",
+      "timings": "6:00 AM – 8:30 AM",
+      "feeSummary": "Open club trials · Squad contract & training details on assessment"
+    }
+  ]
+}

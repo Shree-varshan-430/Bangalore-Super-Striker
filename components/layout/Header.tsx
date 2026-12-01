@@ -9,7 +9,7 @@ import {
   X,
   ChevronDown,
   ChevronRight,
-  ShoppingCart,
+  CalendarCheck,
 } from "lucide-react";
 import {
   InstagramIcon,
@@ -18,22 +18,46 @@ import {
   YoutubeIcon,
 } from "@/components/icons/SocialIcons";
 
-const navItems = [
-  { label: "NEWS", href: "/blogs" },
+interface NavChild {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+interface NavItem {
+  label: string;
+  href: string;
+  children?: NavChild[];
+}
+
+const navItems: NavItem[] = [
   {
-    label: "WE ARE BSSFC",
-    href: "/about",
+    label: "Academy",
+    href: "/academy_training",
     children: [
-      { label: "About Us", href: "/about" },
-      { label: "Achievements & Milestones", href: "/achievements" },
-      { label: "Technical Team", href: "/technical_team" },
-      { label: "Club Gallery", href: "/gallery" },
-      { label: "BSSFC Foundation", href: "https://superstrikersinternational.com/", external: true },
+      { label: "Academy Training", href: "/academy_training" },
+      { label: "Find Your Batch", href: "/#find-batch" },
+      { label: "Age-Wise Progression", href: "/agewise_progression" },
+      { label: "School & University", href: "/school_university" },
+      { label: "Summer Camp", href: "/summer_camp" },
     ],
   },
-  { label: "BSSFC ACADEMY", href: "/academy_training" },
-  { label: "PLAYERS", href: "/players" },
-  { label: "BSSFC SOCCER SCHOOLS", href: "/programs" },
+  { label: "Teams", href: "/players" },
+  { label: "Fixtures", href: "/#match-centre" },
+  { label: "News", href: "/blogs" },
+  {
+    label: "The Club",
+    href: "/about",
+    children: [
+      { label: "About", href: "/about" },
+      { label: "Coaches", href: "/technical_team" },
+      { label: "Achievements", href: "/achievements" },
+      { label: "Gallery", href: "/gallery" },
+      { label: "Foundation", href: "/#foundation" },
+      { label: "Sister Clubs", href: "/#sister-clubs" },
+    ],
+  },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function Header() {
@@ -188,7 +212,7 @@ export default function Header() {
                       >
                         {item.children.map((child) => (
                           <Link
-                            key={child.href}
+                            key={child.label}
                             href={child.href}
                             role="menuitem"
                             className="block px-5 py-2.5 text-[#11123c] text-xs sm:text-[13px] font-black uppercase tracking-wider hover:bg-[#1B4193] hover:text-[#e9d319] transition-all duration-150"
@@ -213,13 +237,13 @@ export default function Header() {
                 )
               )}
 
-              {/* BSSFC SHOP / CONTACT BUTTON */}
+              {/* Book free trial primary CTA */}
               <Link
-                href="/contact"
-                className="ml-2 inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-[13px] font-black uppercase tracking-wider text-[#1B4193] border-2 border-[#1B4193] hover:bg-[#1B4193] hover:text-white transition-all duration-200"
+                href="/contact#book-trial"
+                className="ml-2 inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-[13px] font-black uppercase tracking-wider bg-[#e9d319] text-[#11123c] border-2 border-[#e9d319] hover:bg-[#11123c] hover:text-[#e9d319] hover:border-[#11123c] rounded-sm transition-all duration-200 shadow-sm shrink-0"
               >
-                <ShoppingCart size={15} aria-hidden />
-                <span>BSSFC SHOP</span>
+                <CalendarCheck size={15} aria-hidden />
+                <span>Book free trial</span>
               </Link>
             </nav>
 
@@ -296,7 +320,7 @@ export default function Header() {
                 {mobileExpanded === item.label && (
                   <ul className="pl-4 py-2 flex flex-col gap-2 bg-white/5">
                     {item.children.map((child) => (
-                      <li key={child.href}>
+                      <li key={child.label}>
                         <Link
                           href={child.href}
                           className="text-white/80 text-xs py-1.5 block hover:text-[#e9d319]"
@@ -333,11 +357,11 @@ export default function Header() {
             <span>CALL: (+91) 95910 69293</span>
           </a>
           <Link
-            href="/contact"
-            className="btn-cyan text-xs w-full justify-center"
+            href="/contact#book-trial"
+            className="btn-cyan text-xs w-full justify-center font-black uppercase tracking-wider"
             onClick={() => setMobileOpen(false)}
           >
-            JOIN BSSFC ACADEMY
+            Book free trial
           </Link>
         </div>
       </nav>

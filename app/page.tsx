@@ -1,65 +1,49 @@
 import type { Metadata } from "next";
 import HeroCarousel from "@/components/home/HeroCarousel";
+import BatchFinder from "@/components/home/BatchFinder";
+import WhyParentsChoose from "@/components/home/WhyParentsChoose";
+import PlayerPathway from "@/components/home/PlayerPathway";
 import MatchStrip from "@/components/home/MatchStrip";
-import PromoBanner from "@/components/home/PromoBanner";
-import CauseBanner from "@/components/home/CauseBanner";
-import AchievementsSection from "@/components/home/AchievementsSection";
-import VideoSection from "@/components/home/VideoSection";
-import ProgramsAndMatch from "@/components/home/ProgramsAndMatch";
-import HonoursSection from "@/components/home/HonoursSection";
-import EcosystemSection from "@/components/home/EcosystemSection";
-import AboutTeaser from "@/components/home/AboutTeaser";
-import TestimonialsSection from "@/components/home/TestimonialsSection";
+import NewsAndVideoSection from "@/components/home/NewsAndVideoSection";
+import ProofSection from "@/components/home/ProofSection";
+import CommunityAndClubs from "@/components/home/CommunityAndClubs";
 import PartnersSection from "@/components/home/PartnersSection";
 
 export const metadata: Metadata = {
-  title: "Bangalore Super Strikers FC | Best Football Academy in Bangalore",
+  title: "Bangalore Super Strikers FC | Football Training in Bangalore (Ages 5–25)",
   description:
-    "BSSFC – football academy & soccer school in Bangalore. Academy training, school coaching, university scholarships & summer camps for ages 5–25. Join India's fastest-growing football club today.",
+    "Football training in Bangalore for ages 5–25. AFC/AIFF licensed coaches, KSFA pathways, school & university scholarships, and free academy trials across Bangalore.",
   alternates: { canonical: "https://www.bangaloresuperstrikersfc.com/" },
 };
 
 export default function HomePage() {
   return (
     <>
-      {/* A. Hero carousel */}
+      {/* 1. Hero — Real photo/video, "Football training in Bangalore, ages 5–25", Book free trial & WhatsApp */}
       <HeroCarousel />
 
-      {/* B. Match strip */}
-      <div id="fixtures">
-        <MatchStrip />
-      </div>
+      {/* 2. Find your batch — Age and centre selector leading to timings and fees */}
+      <BatchFinder />
 
-      {/* C. Join SuperStriker Football Club — Replaced promo banner per reference */}
-      <PromoBanner />
+      {/* 3. Why parents choose BSSFC — Coach licences, KSFA affiliation, safety, competitions */}
+      <WhyParentsChoose />
 
-      {/* D. Cause banner — Foundation */}
-      <CauseBanner />
+      {/* 4. Player pathway — U7 to Senior, with school and university scholarships */}
+      <PlayerPathway />
 
-      {/* E. Achievements / featured news */}
-      <AchievementsSection />
+      {/* 5. Match centre — Next fixture and latest result, only when current */}
+      <MatchStrip />
 
-      {/* F. Video row — BSSFC TV */}
-      <div id="bssfc-tv">
-        <VideoSection />
-      </div>
+      {/* 6. News and video — Three stories and one featured video */}
+      <NewsAndVideoSection />
 
-      {/* G. Programs + Last match two-column */}
-      <ProgramsAndMatch />
+      {/* 7. Proof — Verified parent and player quotes, real honours */}
+      <ProofSection />
 
-      {/* H. Dedicated Club Honours Section */}
-      <HonoursSection />
+      {/* 8. Community and clubs — Foundation, Chennai, Pondicherry, International */}
+      <CommunityAndClubs />
 
-      {/* I. Pan-India Ecosystem & Sister Clubs from superstrikersinternational.com */}
-      <EcosystemSection />
-
-      {/* J. About teaser */}
-      <AboutTeaser />
-
-      {/* L. Testimonials */}
-      <TestimonialsSection />
-
-      {/* M. Collaborative Network / Partners matching Screenshot 1 */}
+      {/* 9. Sponsors strip (+ Footer rendered globally in RootLayout) */}
       <PartnersSection />
     </>
   );
