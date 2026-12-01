@@ -102,6 +102,7 @@
     "id": 10,
     "name": "Player #10",
     "number": "10",
+    "isCaptain": true,
     "squadTier": "Senior First Team",
     "category": "SENIOR SQUAD",
     "position": "Attacking Midfield",

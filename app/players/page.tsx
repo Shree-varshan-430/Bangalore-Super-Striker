@@ -17,6 +17,7 @@ export interface PlayerItem {
   id: number;
   name: string;
   number: string;
+  isCaptain?: boolean;
   squadTier: string;
   category: "SENIOR SQUAD" | "DEVELOPMENT SQUAD" | "YOUTH ACADEMY";
   position?: string;
@@ -74,21 +75,21 @@ export default function PlayersPage() {
     <>
       {/* Full-Page Squad Section directly clearing fixed header */}
       <section
-        className="pt-[140px] sm:pt-[155px] bg-white min-h-screen flex flex-col justify-between"
+        className="pt-[142px] sm:pt-[150px] bg-white min-h-screen flex flex-col justify-between overflow-x-hidden"
         aria-label="Teams Squad Showcase"
       >
         {/* Top Centered Squad Batch Tabs + Position Filter */}
-        <div className="container-site max-w-6xl mx-auto px-4 sm:px-6 text-center mb-4 sm:mb-6">
+        <div className="container-site max-w-6xl mx-auto px-3 sm:px-6 text-center mb-3 sm:mb-5">
           {/* Line + Wordings Header */}
-          <div className="inline-flex items-center justify-center gap-3 mb-3">
-            <span className="w-8 h-[2px] bg-[#e9d319]" aria-hidden />
-            <span className="text-[11px] font-black uppercase tracking-[2.5px] text-[#11123c] font-sans">
+          <div className="inline-flex items-center justify-center gap-2.5 sm:gap-3 mb-2 sm:mb-3">
+            <span className="w-6 sm:w-8 h-[2px] bg-[#e9d319]" aria-hidden />
+            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[2px] sm:tracking-[2.5px] text-[#11123c] font-sans">
               BANGALORE SUPER STRIKERS FC
             </span>
           </div>
 
           {/* Underlined Team Batch Tabs (NO "All Squads") */}
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-12 mb-4">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-10 mb-3 sm:mb-4">
             {SQUAD_TABS.map((tab) => {
               const isActive = selectedCohort === tab;
               return (
@@ -96,14 +97,14 @@ export default function PlayersPage() {
                   key={tab}
                   type="button"
                   onClick={() => setSelectedCohort(tab)}
-                  className={`pb-2 font-display font-black text-base sm:text-xl md:text-2xl uppercase tracking-wide transition-all duration-200 cursor-pointer border-b-2 ${
+                  className={`pb-1.5 sm:pb-2 font-display font-black text-xs sm:text-xl md:text-2xl uppercase tracking-wide transition-all duration-200 cursor-pointer border-b-2 ${
                     isActive
                       ? "text-[#1B4193] border-[#1B4193]"
                       : "text-gray-500 border-transparent hover:text-[#11123c]"
                   }`}
                 >
                   {tab}
-                  <span className="ml-1.5 text-xs font-bold align-middle text-gray-400">
+                  <span className="ml-1 text-[10px] sm:text-xs font-bold align-middle text-gray-400">
                     ({cohortCounts[tab]})
                   </span>
                 </button>
@@ -112,7 +113,7 @@ export default function PlayersPage() {
           </div>
 
           {/* Position Filter Bar (All Positions / Strikers / Midfielders / Defenders / Goalkeepers) */}
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-7">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-7">
             <button
               type="button"
               onClick={() => setSelectedPosition("ALL")}
