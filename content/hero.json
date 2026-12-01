@@ -2,10 +2,10 @@
   {
     "id": 1,
     "image": "/assets/imgs/main-slider/image-1.jpg",
-    "eyebrow": "Bangalore Super Strikers FC",
-    "heading": "Football training in Bangalore, ages 5–25",
-    "body": "Structured football coaching with AFC & AIFF licensed coaches across U7 to Senior squads, school scholarships, and competitive KSFA league pathways.",
-    "cta": { "label": "Book free trial", "href": "/contact#book-trial" },
+    "eyebrow": "Welcome to BSSFC",
+    "heading": "BANGALORE SUPER STRIKERS SOCCER SCHOOL",
+    "body": "Nurturing champions across India with professional coaching, state-of-the-art facilities, and comprehensive grassroots development for players aged 5 to 25.",
+    "cta": { "label": "Academy Training", "href": "/academy_training" },
     "active": true,
     "objectPosition": "object-cover object-[center_top] sm:object-[center_12%]"
   },

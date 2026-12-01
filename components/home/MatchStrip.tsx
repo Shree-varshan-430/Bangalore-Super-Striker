@@ -1,168 +1,87 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, MapPin, ArrowRight } from "lucide-react";
 import fixtures from "@/content/fixtures.json";
 
-interface FixtureResult {
-  isCurrent?: boolean;
-  competition?: string;
-  date?: string;
-  homeTeam?: string;
-  homeScore?: number;
-  awayTeam?: string;
-  awayScore?: number;
-  resultBadge?: string;
-  reportUrl?: string;
-  location?: string;
-}
-
-interface NextMatchInfo {
-  isCurrent?: boolean;
-  opponent?: string;
-  date?: string;
-  competition?: string;
-  venue?: string;
-}
-
-function isValidCurrentNextMatch(match?: NextMatchInfo | null): boolean {
-  if (!match) return false;
-  if (match.isCurrent === false) return false;
-  const opp = (match.opponent || "").trim().toUpperCase();
-  const dt = (match.date || "").trim().toUpperCase();
-  if (!opp || opp === "TBA" || dt === "FIXTURE TO BE ANNOUNCED") return false;
-  return true;
-}
-
-function isValidCurrentResult(result?: FixtureResult | null): boolean {
-  if (!result) return false;
-  if (result.isCurrent === true) return true;
-  return false;
-}
-
 export default function MatchStrip() {
-  const lastResult = fixtures.lastResult as FixtureResult | undefined;
-  const nextMatch = fixtures.nextMatch as NextMatchInfo | undefined;
-
-  const showResult = isValidCurrentResult(lastResult);
-  const showNext = isValidCurrentNextMatch(nextMatch);
-
-  // Render scroll anchor if neither fixture nor result is current
-  if (!showResult && !showNext) {
-    return <div id="match-centre" className="scroll-mt-36" aria-hidden="true" />;
-  }
+  const { lastResult, nextMatch } = fixtures;
 
   return (
     <section
-      id="match-centre"
-      className="py-12 sm:py-16 bg-[#F8F9FC] border-b border-gray-200/80"
-      aria-label="Match centre — Next fixture and latest result"
+      className="relative z-30 max-w-5xl mx-auto px-4 -mt-14 sm:-mt-20 mb-8"
+      aria-label="Match strip — Latest result and next match"
     >
-      <div className="container-site max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
-          <div>
-            <p className="section-subheading mb-1">MATCH CENTRE</p>
-            <h2 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#11123c]">
-              FIXTURES &amp; LATEST RESULT
-            </h2>
-          </div>
-          <Link
-            href="/blogs"
-            className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#1B4193] hover:text-[#11123c]"
+      <div className="bg-white rounded-none shadow-[0_15px_40px_rgba(0,0,0,0.18)] grid grid-cols-1 md:grid-cols-12 overflow-hidden border border-gray-100">
+        
+        {/* Left Column: LATEST RESULTS (White card with navy text and red date) */}
+        <div className="md:col-span-4 p-6 sm:p-7 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-gray-200">
+          <h3
+            className="text-xs sm:text-sm font-black uppercase tracking-[2px] text-[#11123c] mb-4 font-display"
           >
-            <span>All Match Reports</span>
-            <ArrowRight size={14} />
-          </Link>
+            LATEST RESULTS
+          </h3>
+
+          <div className="flex items-center justify-center gap-4 my-1">
+            {/* Home team crest */}
+            <div className="relative w-10 h-10 shrink-0">
+              <Image
+                src="/assets/imgs/crests/bangalore-crest.png"
+                alt={lastResult.homeTeam}
+                fill
+                className="object-contain"
+              />
+            </div>
+
+            {/* Score */}
+            <div className="font-display text-2xl sm:text-3xl font-black text-[#11123c] tracking-tight">
+              {lastResult.homeScore} - {lastResult.awayScore}
+            </div>
+
+            {/* Away team crest / initials */}
+            <div className="relative w-10 h-10 shrink-0 flex items-center justify-center bg-gray-100 rounded-full text-xs font-black text-[#11123c] border border-gray-300">
+              {lastResult.awayTeam ? lastResult.awayTeam.slice(0, 2).toUpperCase() : "OP"}
+            </div>
+          </div>
+
+          <div className="mt-3 pt-3 border-t border-gray-150 w-full flex flex-col items-center">
+            <span className="text-[11px] font-bold text-[#D0202A] tracking-wider">
+              {lastResult.date}
+            </span>
+            <span className="text-[10px] font-semibold text-[#696484] uppercase tracking-wider mt-0.5 line-clamp-1">
+              {lastResult.competition}
+            </span>
+          </div>
         </div>
 
+        {/* Center Column: NEXT MATCH */}
+        <div className="md:col-span-4 p-6 sm:p-7 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-gray-200 bg-white">
+          <h3
+            className="text-xs sm:text-sm font-black uppercase tracking-[2px] text-[#11123c] mb-4 font-display"
+          >
+            NEXT MATCH
+          </h3>
+
+          <div className="font-display text-lg sm:text-xl font-black text-[#11123c] tracking-wider my-auto uppercase">
+            {(fixtures as any).nextMatch?.opponent || "TBA"}
+          </div>
+
+          <p className="text-[10px] font-semibold text-[#696484] tracking-wider mt-4 uppercase">
+            {(fixtures as any).nextMatch?.date || "FIXTURE TO BE ANNOUNCED"}
+          </p>
+        </div>
+
+        {/* Right Column: SOLID BLUE / NAVY BLOCK */}
         <div
-          className={`grid grid-cols-1 ${
-            showNext && showResult ? "md:grid-cols-2" : "md:grid-cols-1 max-w-2xl"
-          } gap-6`}
+          className="md:col-span-4 p-6 sm:p-7 flex flex-col items-center justify-center text-center text-white"
+          style={{ background: "#25265e" }}
         >
-          {showNext && nextMatch && (
-            <div className="bg-[#11123c] text-white rounded-2xl p-6 sm:p-7 shadow-lg flex flex-col justify-between">
-              <div>
-                <span className="inline-block px-3 py-1 rounded bg-[#e9d319] text-[#11123c] text-[10px] font-black uppercase tracking-widest mb-4">
-                  NEXT FIXTURE
-                </span>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#00B8E0] mb-1">
-                  {nextMatch.competition || "KSFA Fixture"}
-                </p>
-                <h3 className="font-display text-2xl sm:text-3xl font-black uppercase text-white mb-4">
-                  BSSFC vs {nextMatch.opponent}
-                </h3>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-white/15 text-xs text-white/85">
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar size={14} className="text-[#e9d319]" />
-                  {nextMatch.date}
-                </span>
-                {nextMatch.venue && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin size={14} className="text-[#e9d319]" />
-                    {nextMatch.venue}
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
-
-          {showResult && lastResult && (
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="inline-block px-3 py-1 rounded bg-[#11123c] text-white text-[10px] font-black uppercase tracking-widest">
-                    LATEST RESULT
-                  </span>
-                  {lastResult.resultBadge && (
-                    <span className="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">
-                      {lastResult.resultBadge}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between gap-4 my-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="relative w-10 h-10 shrink-0">
-                      <Image
-                        src="/assets/imgs/crests/bangalore-crest.png"
-                        alt={lastResult.homeTeam || "BSSFC"}
-                        fill
-                        className="object-contain"
-                      />
-                    </div>
-                    <span className="font-display font-black text-sm uppercase text-[#11123c]">
-                      {lastResult.homeTeam}
-                    </span>
-                  </div>
-
-                  <div className="font-display text-2xl sm:text-3xl font-black text-[#11123c]">
-                    {lastResult.homeScore} – {lastResult.awayScore}
-                  </div>
-
-                  <span className="font-display font-black text-sm uppercase text-[#11123c] text-right">
-                    {lastResult.awayTeam}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 pt-4 border-t border-gray-100 text-xs text-gray-500">
-                <span>
-                  {lastResult.date} · {lastResult.competition}
-                </span>
-                {lastResult.reportUrl && (
-                  <Link
-                    href={lastResult.reportUrl}
-                    className="font-black uppercase text-[#1B4193] hover:underline shrink-0"
-                  >
-                    Report →
-                  </Link>
-                )}
-              </div>
-            </div>
-          )}
+          <span className="font-display text-xl sm:text-2xl font-black tracking-widest text-white uppercase select-none">
+            {(fixtures as any).broadcast?.venue || "TBA"}
+          </span>
+          <span className="text-[10px] font-semibold tracking-wider text-white/70 uppercase mt-2">
+            {(fixtures as any).broadcast?.channel || "STADIUM & BROADCAST"}
+          </span>
         </div>
+
       </div>
     </section>
   );

@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import PageHero from "@/components/layout/PageHero";
-import TrialBookingForm from "@/components/contact/TrialBookingForm";
 import { Phone, Mail, MapPin, Clock, Navigation, ExternalLink } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Book Free Trial & Contact Us | Bangalore Super Strikers FC",
+  title: "Contact Us & Book Free Trials | Bangalore Super Strikers FC",
   description:
-    "Book a free football trial in Bangalore with BSSFC. Pick your age group and centre — name, phone, age group and centre only.",
+    "Contact Bangalore Super Strikers FC. Book a free consultation and trial session. Academy phone, email, and facility location in Bangalore.",
   alternates: { canonical: "https://www.bangaloresuperstrikersfc.com/contact" },
 };
 
@@ -15,22 +13,22 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        title="Book Free Trial & Contact"
+        title="Contact Us"
         crumbs={[{ label: "Contact" }]}
       />
-      <section id="book-trial" className="section-py">
+      <section className="section-py">
         <div className="container-site max-w-6xl">
           <div className="text-center mb-12">
-            <p className="section-subheading">Quick Trial Booking</p>
-            <h2 className="section-heading">BOOK A FREE TRIAL OR CONTACT BSSFC</h2>
+            <p className="section-subheading">Get In Touch</p>
+            <h2 className="section-heading">JOIN BSSFC OR BOOK A TRIAL</h2>
             <p className="text-sm text-gray-500 max-w-xl mx-auto mt-2">
-              Fill in your name, phone, age group and centre. Email and message are optional — we will call you back with batch timings and fee details.
+              Have questions about our academy sessions, scholarships, or summer camps? Fill out the form or reach us directly.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Streamlined Form */}
-            <div className="lg:col-span-7 bg-white p-8 md:p-10 shadow-sm border border-gray-100 rounded-xl">
+            {/* Form */}
+            <div className="lg:col-span-7 bg-white p-8 md:p-10 shadow-sm border border-gray-100 rounded-lg">
               <h3
                 className="text-xl font-bold uppercase mb-6"
                 style={{
@@ -38,12 +36,104 @@ export default function ContactPage() {
                   color: "var(--bssfc-navy)",
                 }}
               >
-                Free Trial &amp; Enquiry Form
+                Send Us A Message
               </h3>
 
-              <Suspense fallback={<div className="py-10 text-sm text-gray-500">Loading trial form...</div>}>
-                <TrialBookingForm />
-              </Suspense>
+              <form action="/api/contact" method="POST" className="flex flex-col gap-5">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+                    Player or Parent Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="Full Name"
+                    className="w-full px-4 py-3 text-sm border border-gray-300 focus:outline-none focus:border-[#1A3F8F] transition-colors"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      placeholder="you@domain.com"
+                      className="w-full px-4 py-3 text-sm border border-gray-300 focus:outline-none focus:border-[#1A3F8F] transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+                      Phone Number *
+                    </label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      required
+                      placeholder="+91 95910 69293"
+                      className="w-full px-4 py-3 text-sm border border-gray-300 focus:outline-none focus:border-[#1A3F8F] transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+                      Player Age Group
+                    </label>
+                    <select
+                      name="ageGroup"
+                      className="w-full px-4 py-3 text-sm border border-gray-300 focus:outline-none focus:border-[#1A3F8F] bg-white transition-colors"
+                    >
+                      <option value="U7">Under 7 (Ages 5–7)</option>
+                      <option value="U9">Under 9 (Ages 8–9)</option>
+                      <option value="U11">Under 11 (Ages 10–11)</option>
+                      <option value="U13">Under 13 (Ages 12–13)</option>
+                      <option value="U15">Under 15 (Ages 14–15)</option>
+                      <option value="U17">Under 17 (Ages 16–17)</option>
+                      <option value="Senior">Senior (18+)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+                      Program of Interest
+                    </label>
+                    <select
+                      name="program"
+                      className="w-full px-4 py-3 text-sm border border-gray-300 focus:outline-none focus:border-[#1A3F8F] bg-white transition-colors"
+                    >
+                      <option value="academy">Academy Training</option>
+                      <option value="school_university">School / University Coaching</option>
+                      <option value="agewise">Age Wise Progression</option>
+                      <option value="summer">Summer Camp</option>
+                      <option value="trials">Free Consultation & Trial</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+                    Message / Inquiries
+                  </label>
+                  <textarea
+                    name="message"
+                    rows={4}
+                    placeholder="Tell us about your background or questions..."
+                    className="w-full px-4 py-3 text-sm border border-gray-300 focus:outline-none focus:border-[#1A3F8F] transition-colors resize-none"
+                  ></textarea>
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn-primary justify-center w-full py-4 text-xs font-bold uppercase tracking-widest mt-2"
+                >
+                  SUBMIT INQUIRY
+                </button>
+              </form>
             </div>
 
             {/* Contact details & Map */}

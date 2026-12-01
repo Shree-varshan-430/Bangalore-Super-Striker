@@ -58,6 +58,7 @@ export default function EcosystemSection() {
 
   return (
     <section
+      id="sister-clubs"
       ref={ref}
       className="py-20 sm:py-28 bg-white select-none border-b border-gray-150 relative overflow-hidden text-center"
       aria-label="Super Striker Clubs"

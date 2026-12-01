@@ -19,7 +19,6 @@ import {
 export interface HeroSlide {
   id: number | string;
   image: string;
-  video?: string;
   eyebrow: string;
   heading: string;
   body: string;
@@ -99,20 +98,20 @@ export default function HeroCarousel() {
   return (
     <>
       <section
-        className="relative min-h-[650px] sm:min-h-[700px] md:min-h-[740px] lg:min-h-[780px] h-[90vh] max-h-[900px] overflow-hidden bg-[#050b1a]"
+        className="relative min-h-[640px] sm:min-h-[680px] md:min-h-[720px] lg:min-h-[760px] h-[88vh] max-h-[880px] overflow-hidden bg-[#050b1a]"
         aria-roledescription="carousel"
         aria-label="Hero banner"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        {/* Slides Backgrounds — top offset clears fixed header so player heads remain visible */}
+        {/* Slides Backgrounds */}
         {slides.map((s, idx) => {
           const isCurrent = idx === current;
 
           return (
             <div
               key={s.id}
-              className={`absolute top-[116px] sm:top-[132px] inset-x-0 bottom-0 transition-opacity duration-700 ${
+              className={`absolute inset-0 transition-opacity duration-700 ${
                 isCurrent ? "opacity-100 z-0" : "opacity-0 -z-10 pointer-events-none"
               }`}
               aria-hidden={!isCurrent}
@@ -124,32 +123,20 @@ export default function HeroCarousel() {
                   <div className="absolute bottom-0 right-1/4 w-[450px] h-[450px] bg-[#e9d319]/10 blur-[140px] rounded-full pointer-events-none" />
                 </div>
               ) : (
-                /* Regular Hero Slide Background Photo / Video — Top-calibrated so player heads are fully visible */
+                /* Regular Hero Slide Background Image — Top-calibrated so player heads are fully visible */
                 <>
-                  {s.video ? (
-                    <video
-                      src={s.video}
-                      poster={s.image}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      className="absolute inset-0 w-full h-full object-cover object-top"
-                    />
-                  ) : (
-                    <Image
-                      src={s.image}
-                      alt={s.heading}
-                      fill
-                      className="object-cover object-top transition-transform duration-1000"
-                      priority={idx === 0}
-                      loading={idx === 0 ? "eager" : "lazy"}
-                      sizes="100vw"
-                    />
-                  )}
-                  {/* Subtle bottom gradient overlay: light at top so players' faces shine through */}
+                  <Image
+                    src={s.image}
+                    alt={s.heading}
+                    fill
+                    className="object-cover object-[center_18%] sm:object-[center_15%] transition-transform duration-1000"
+                    priority={idx === 0}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    sizes="100vw"
+                  />
+                  {/* Subtle dark gradient overlay: lighter at top so players' faces shine through */}
                   <div
-                    className="absolute inset-0 bg-gradient-to-t from-[#11123c]/95 via-[#11123c]/45 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#11123c]/95 via-[#11123c]/40 to-transparent"
                     aria-hidden
                   />
                 </>
@@ -160,12 +147,11 @@ export default function HeroCarousel() {
 
         {/* Content Layer */}
         <div
-          className={`relative z-10 h-full flex flex-col pt-[130px] sm:pt-[150px] pb-16 sm:pb-20 ${
+          className={`relative z-10 h-full flex flex-col pt-[110px] sm:pt-[125px] pb-16 sm:pb-20 ${
             slide.isAd ? "justify-center" : "justify-end pb-20 sm:pb-24 lg:pb-28"
           }`}
         >
-          <div className="container-site max-w-7xl mx-auto w-full">
-            <div className="px-12 sm:px-14 lg:px-16">
+          <div className="container-site max-w-7xl mx-auto px-4 sm:px-6 w-full">
             {slide.isAd ? (
               /* ================= OPTIMIZED AD SHOWCASE: EQUAL-HEIGHT HARMONIZED LAYOUT ================= */
               <div
@@ -314,28 +300,24 @@ export default function HeroCarousel() {
                   {slide.body}
                 </p>
 
-                {/* Action Buttons: Book free trial + WhatsApp */}
+                {/* Action Buttons */}
                 <div className="flex items-center gap-3.5 flex-wrap">
                   <Link
-                    href={slide.cta?.href || "/contact#book-trial"}
-                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-sm bg-[#e9d319] hover:bg-white text-[#11123c] text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg hover:scale-103 transition-all"
+                    href={slide.cta?.href || "/academy_training"}
+                    className="btn-cyan text-xs sm:text-sm font-black shadow-lg hover:scale-105 transition-transform"
                   >
-                    {slide.cta?.label || "Book free trial"}
+                    {slide.cta?.label || "Learn More"}
                   </Link>
 
-                  <a
-                    href="https://wa.me/919739869535?text=Hello%20BSSFC,%20I%20would%20like%20to%20book%20a%20free%20football%20trial%20in%20Bangalore."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-sm bg-[#25D366] hover:bg-[#1ebe5b] text-white text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg hover:scale-103 transition-all"
+                  <Link
+                    href={slide.cta?.href === "/programs" ? "/contact" : "/programs"}
+                    className="btn-outline text-xs sm:text-sm font-black hover:border-[#e9d319] hover:text-[#e9d319] transition-all"
                   >
-                    <MessageCircle size={16} aria-hidden />
-                    <span>WhatsApp</span>
-                  </a>
+                    {slide.cta?.href === "/programs" ? "CONTACT US" : "EXPLORE PROGRAMS"}
+                  </Link>
                 </div>
               </div>
             )}
-            </div>
           </div>
         </div>
 
@@ -343,14 +325,14 @@ export default function HeroCarousel() {
         <button
           onClick={prev}
           aria-label="Previous slide"
-          className="absolute left-3 sm:left-5 top-[42%] -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-[#e9d319] hover:border-[#e9d319] hover:text-[#11123c] transition-all duration-200 cursor-pointer shadow-lg"
+          className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-[#e9d319] hover:border-[#e9d319] hover:text-[#11123c] transition-all duration-200 cursor-pointer shadow-lg"
         >
           &#8592;
         </button>
         <button
           onClick={next}
           aria-label="Next slide"
-          className="absolute right-3 sm:right-5 top-[42%] -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-[#e9d319] hover:border-[#e9d319] hover:text-[#11123c] transition-all duration-200 cursor-pointer shadow-lg"
+          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-[#e9d319] hover:border-[#e9d319] hover:text-[#11123c] transition-all duration-200 cursor-pointer shadow-lg"
         >
           &#8594;
         </button>

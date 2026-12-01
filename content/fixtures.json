@@ -1,7 +1,6 @@
 {
   "lastResult": {
     "id": "1",
-    "isCurrent": false,
     "competition": "Thancos' Trophy for 'C' Division Teams Knockout",
     "date": "1 Aug 2021",
     "homeTeam": "BSSFC",
@@ -16,7 +15,6 @@
     "sourceUrl": "https://gomaidan.in/black-panthers-super-strikers-power-last-16/"
   },
   "nextMatch": {
-    "isCurrent": false,
     "opponent": "TBA",
     "date": "FIXTURE TO BE ANNOUNCED",
     "competition": "KSFA Super Division"

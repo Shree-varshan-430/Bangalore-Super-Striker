@@ -36,14 +36,14 @@ const navItems: NavItem[] = [
     href: "/academy_training",
     children: [
       { label: "Academy Training", href: "/academy_training" },
-      { label: "Find Your Batch", href: "/#find-batch" },
+      { label: "All Programs", href: "/programs" },
       { label: "Age-Wise Progression", href: "/agewise_progression" },
       { label: "School & University", href: "/school_university" },
       { label: "Summer Camp", href: "/summer_camp" },
     ],
   },
   { label: "Teams", href: "/players" },
-  { label: "Fixtures", href: "/#match-centre" },
+  { label: "Fixtures", href: "/#fixtures" },
   { label: "News", href: "/blogs" },
   {
     label: "The Club",
@@ -53,7 +53,7 @@ const navItems: NavItem[] = [
       { label: "Coaches", href: "/technical_team" },
       { label: "Achievements", href: "/achievements" },
       { label: "Gallery", href: "/gallery" },
-      { label: "Foundation", href: "/#foundation" },
+      { label: "Foundation", href: "https://superstrikersinternational.com/", external: true },
       { label: "Sister Clubs", href: "/#sister-clubs" },
     ],
   },
@@ -239,7 +239,7 @@ export default function Header() {
 
               {/* Book free trial primary CTA */}
               <Link
-                href="/contact#book-trial"
+                href="/contact"
                 className="ml-2 inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-[13px] font-black uppercase tracking-wider bg-[#e9d319] text-[#11123c] border-2 border-[#e9d319] hover:bg-[#11123c] hover:text-[#e9d319] hover:border-[#11123c] rounded-sm transition-all duration-200 shadow-sm shrink-0"
               >
                 <CalendarCheck size={15} aria-hidden />
@@ -325,6 +325,9 @@ export default function Header() {
                           href={child.href}
                           className="text-white/80 text-xs py-1.5 block hover:text-[#e9d319]"
                           onClick={() => setMobileOpen(false)}
+                          {...(child.external
+                            ? { target: "_blank", rel: "noopener noreferrer" }
+                            : {})}
                         >
                           {child.label}
                         </Link>
@@ -357,7 +360,7 @@ export default function Header() {
             <span>CALL: (+91) 95910 69293</span>
           </a>
           <Link
-            href="/contact#book-trial"
+            href="/contact"
             className="btn-cyan text-xs w-full justify-center font-black uppercase tracking-wider"
             onClick={() => setMobileOpen(false)}
           >
