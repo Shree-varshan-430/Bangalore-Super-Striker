@@ -60,12 +60,12 @@ export default function Footer() {
           />
         </svg>
 
-        {/* Center Vertical Club Ribbon (Dark Blue, Yellow & White from BSSFC Crest) */}
+        {/* Center Vertical Club Ribbon (Logo Blue & Yellow Only) */}
         <div className="hidden md:flex flex-col items-center relative z-0 -mt-14">
           <div className="w-9 h-32 grid grid-cols-3 shadow-md">
             <div className="bg-[#1B4193]" />
             <div className="bg-[#e9d319]" />
-            <div className="bg-white" />
+            <div className="bg-[#1B4193]" />
           </div>
         </div>
       </div>
