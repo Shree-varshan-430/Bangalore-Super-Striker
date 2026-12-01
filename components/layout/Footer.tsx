@@ -1,8 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   Phone,
   Mail,
-  MapPin,
   Navigation,
 } from "lucide-react";
 import {
@@ -14,26 +14,20 @@ import {
   WhatsAppIcon,
 } from "@/components/icons/SocialIcons";
 
-const programLinks = [
-  { label: "All Programs", href: "/programs" },
-  { label: "Academy Training", href: "/academy_training" },
-  { label: "School / University Coaching And Scholarship Program", href: "/school_university" },
-  { label: "Age Wise Progression", href: "/agewise_progression" },
-  { label: "Summer Camp", href: "/summer_camp" },
+const leftLinks = [
+  { label: "Academy", href: "/academy_training" },
+  { label: "Teams", href: "/players" },
+  { label: "Fixtures", href: "/#fixtures" },
+  { label: "News", href: "/blogs" },
+  { label: "About", href: "/about" },
 ];
 
-const quickLinks = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Players Roster", href: "/players" },
+const rightLinks = [
+  { label: "Coaches", href: "/technical_team" },
   { label: "Achievements", href: "/achievements" },
-  { label: "Blogs", href: "/blogs" },
   { label: "Gallery", href: "/gallery" },
-  { label: "Technical Team", href: "/technical_team" },
+  { label: "Programs", href: "/programs" },
   { label: "Contact", href: "/contact" },
-  { label: "Privacy Policy", href: "/privacy_policy" },
-  { label: "Refund Policy", href: "/refund_policy" },
-  { label: "Terms and Conditions", href: "/terms_and_conditions" },
 ];
 
 const socials = [
@@ -47,16 +41,145 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer aria-label="Site footer" className="font-sans">
-      {/* Pre-footer social band */}
-      <div
-        className="py-10 text-white text-center"
-        style={{ background: "#25265e" }}
-      >
-        <p className="text-xs font-extrabold uppercase tracking-[4px] mb-5 text-[#e9d319]">
-          FOLLOW THE STRIKERS
-        </p>
-        <div className="flex items-center justify-center gap-5 flex-wrap" role="list" aria-label="Social media links">
+    <footer
+      aria-label="Site footer"
+      className="relative font-sans text-white overflow-hidden"
+      style={{ background: "#051933" }}
+    >
+      {/* Top Curved White/Light Arch Dipping Into Midnight Navy */}
+      <div className="relative w-full leading-none pointer-events-none select-none">
+        <svg
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          className="relative z-10 w-full h-14 sm:h-24 md:h-28 block"
+          aria-hidden
+        >
+          <path
+            d="M0,0 L1440,0 L1440,8 Q720,125 0,8 Z"
+            fill="#F8F9FC"
+          />
+        </svg>
+
+        {/* Center Vertical Club Ribbon emerging seamlessly from beneath the arch */}
+        <div className="hidden md:flex flex-col items-center relative z-0 -mt-14">
+          <div className="w-9 h-32 grid grid-cols-3 shadow-md">
+            <div className="bg-[#00B8E0]" />
+            <div className="bg-white" />
+            <div className="bg-[#00B8E0]" />
+          </div>
+        </div>
+      </div>
+
+      {/* Main 3-Column Symmetrical Content */}
+      <div className="container-site max-w-6xl mx-auto px-4 sm:px-6 pt-4 md:pt-2 pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-6 items-center text-center">
+          {/* Left Column: Headquarters & Ground */}
+          <div className="md:col-span-4 flex flex-col items-center gap-2">
+            <h3 className="text-xs font-extrabold uppercase tracking-[2.5px] text-[#a29142] mb-1 font-display">
+              HEADQUARTERS &amp; GROUND
+            </h3>
+            <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed max-w-xs">
+              Thirumagondanahalli Rd, Attibele
+              <br />
+              <strong className="text-white font-bold">Bangalore, Karnataka 562107</strong>
+            </p>
+            <a
+              href="https://maps.app.goo.gl/4ozrhvkpGEaU4ZKV7"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#e9d319] hover:text-white uppercase tracking-wider mt-1 transition-colors"
+            >
+              <Navigation size={11} aria-hidden />
+              <span>Get Directions →</span>
+            </a>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 mt-4 pt-3 border-t border-white/10 text-[11px] font-semibold text-white/65">
+              {leftLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="hover:text-[#e9d319] transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Center Column: Glowing BSSFC Crest Logo */}
+          <div className="md:col-span-4 flex flex-col items-center justify-center relative py-2 order-first md:order-none">
+            {/* Soft radial glow behind crest */}
+            <div
+              className="w-36 h-36 rounded-full bg-[#00B8E0]/15 blur-2xl absolute pointer-events-none"
+              aria-hidden
+            />
+            <Link
+              href="/"
+              aria-label="Bangalore Super Strikers FC Home"
+              className="relative w-24 h-24 sm:w-28 sm:h-28 transition-transform duration-300 hover:scale-105"
+            >
+              <Image
+                src="/assets/imgs/crests/bangalore-crest.png"
+                alt="Bangalore Super Strikers FC Crest"
+                fill
+                className="object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+                sizes="112px"
+              />
+            </Link>
+            <p className="font-display font-black text-[11px] uppercase tracking-[3px] text-[#e9d319] mt-3">
+              BANGALORE SUPER STRIKERS FC
+            </p>
+            <Link
+              href="/contact"
+              className="mt-3 px-5 py-2 rounded-sm bg-[#e9d319] hover:bg-white text-[#11123c] font-black text-[11px] uppercase tracking-widest transition-colors shadow-md"
+            >
+              Book Free Trial
+            </Link>
+          </div>
+
+          {/* Right Column: Centre of Excellence & Direct Contact */}
+          <div className="md:col-span-4 flex flex-col items-center gap-2">
+            <h3 className="text-xs font-extrabold uppercase tracking-[2.5px] text-[#a29142] mb-1 font-display">
+              CENTRE OF EXCELLENCE
+            </h3>
+            <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed">
+              Tuesday – Sunday · 6:00 AM – 8:30 PM
+            </p>
+            <a
+              href="tel:+919591069293"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-white hover:text-[#e9d319] transition-colors"
+            >
+              <Phone size={12} className="text-[#e9d319]" aria-hidden />
+              (+91) 95910 69293
+            </a>
+            <a
+              href="mailto:ram@bssfc.in"
+              className="inline-flex items-center gap-1.5 text-xs text-white/80 hover:text-[#e9d319] transition-colors"
+            >
+              <Mail size={12} className="text-[#e9d319]" aria-hidden />
+              ram@bssfc.in
+            </a>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 mt-4 pt-3 border-t border-white/10 text-[11px] font-semibold text-white/65">
+              {rightLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="hover:text-[#e9d319] transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Social Icons Row (Right-aligned on desktop like reference) */}
+        <div
+          className="mt-10 pb-5 border-b border-white/15 flex items-center justify-center md:justify-end gap-2.5 flex-wrap"
+          role="list"
+          aria-label="Social media links"
+        >
           {socials.map(({ href, Icon, label }) => (
             <a
               key={label}
@@ -65,158 +188,17 @@ export default function Footer() {
               rel="noopener noreferrer"
               aria-label={label}
               role="listitem"
-              className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-[#e9d319] hover:border-[#e9d319] hover:text-[#11123c] transition-all duration-200"
+              className="w-8 h-8 rounded bg-white/10 hover:bg-[#e9d319] text-white/85 hover:text-[#11123c] flex items-center justify-center transition-all duration-200"
             >
-              <Icon size={17} />
+              <Icon size={15} />
             </a>
           ))}
         </div>
-      </div>
 
-      {/* Main footer */}
-      <div
-        className="py-16"
-        style={{ background: "#11123c" }}
-      >
-        <div className="container-site grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-          {/* Column 1: For parents & players */}
-          <div>
-            <h3 className="text-white text-xs font-bold uppercase tracking-[3px] mb-5 pb-3 border-b border-white/20 font-display">
-              For Parents & Players
-            </h3>
-            <p className="text-gray-300 text-sm mb-4">
-              Get your free consultation & trials today.
-            </p>
-            <a
-              href="tel:+919591069293"
-              className="flex items-center gap-2 text-gray-200 text-sm hover:text-[#e9d319] transition-colors mb-4"
-            >
-              <Phone size={14} aria-hidden />
-              (+91) 95910 69293
-            </a>
-            <Link
-              href="/contact"
-              className="btn-cyan text-xs py-2.5 px-5"
-            >
-              Contact Now
-            </Link>
-          </div>
-
-          {/* Column 2: Our Programs */}
-          <div>
-            <h3 className="text-white text-xs font-bold uppercase tracking-[3px] mb-5 pb-3 border-b border-white/20 font-display">
-              Our Programs
-            </h3>
-            <ul className="flex flex-col gap-2">
-              {programLinks.map(({ label, href }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="text-gray-300 text-sm hover:text-[#e9d319] transition-colors"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Quick Links */}
-          <div>
-            <h3 className="text-white text-xs font-bold uppercase tracking-[3px] mb-5 pb-3 border-b border-white/20 font-display">
-              Quick Links
-            </h3>
-            <ul className="flex flex-col gap-2">
-              {quickLinks.map(({ label, href }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="text-gray-300 text-sm hover:text-[#e9d319] transition-colors"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Newsletter + Contact */}
-          <div>
-            <h3 className="text-white text-xs font-bold uppercase tracking-[3px] mb-5 pb-3 border-b border-white/20 font-display">
-              Stay Updated
-            </h3>
-            <form
-              action="/api/subscribe"
-              method="POST"
-              className="flex gap-0 mb-6"
-              aria-label="Newsletter subscription"
-            >
-              <input
-                type="email"
-                name="email"
-                required
-                placeholder="Your email address"
-                className="flex-1 px-3 py-2.5 text-sm bg-white/10 text-white placeholder:text-gray-400 border border-white/20 focus:outline-none focus:border-[#e9d319]"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2.5 text-xs font-extrabold uppercase bg-[#e9d319] text-[#11123c] hover:bg-[#00B8E0] transition-colors"
-              >
-                Subscribe
-              </button>
-            </form>
-
-            <h4 className="text-white text-xs font-bold uppercase tracking-[2px] mb-3 font-display">
-              Talk to Us
-            </h4>
-            <a
-              href="mailto:ram@bssfc.in"
-              className="flex items-start gap-2 text-gray-300 text-sm hover:text-[#e9d319] transition-colors mb-2"
-            >
-              <Mail size={14} className="mt-0.5 shrink-0" aria-hidden />
-              ram@bssfc.in
-            </a>
-            <a
-              href="tel:+919591069293"
-              className="flex items-center gap-2 text-gray-300 text-sm hover:text-[#e9d319] transition-colors mb-3"
-            >
-              <Phone size={14} aria-hidden />
-              (+91) 95910 69293
-            </a>
-            <div className="flex flex-col gap-2">
-              <a
-                href="https://maps.app.goo.gl/4ozrhvkpGEaU4ZKV7"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-2 text-gray-400 hover:text-[#e9d319] text-xs leading-relaxed transition-colors group"
-                title="View location on Google Maps"
-              >
-                <MapPin size={14} className="mt-0.5 shrink-0 text-[#e9d319] group-hover:scale-110 transition-transform" aria-hidden />
-                <span>Thirumagondanahalli Rd, Attibele, Bangalore, Karnataka 562107</span>
-              </a>
-              <a
-                href="https://maps.app.goo.gl/4ozrhvkpGEaU4ZKV7"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 ml-5 text-[11px] font-bold text-[#e9d319] hover:text-white uppercase tracking-wider transition-colors w-fit"
-                title="Get Directions on Google Maps"
-              >
-                <Navigation size={12} aria-hidden />
-                <span>Get Directions →</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom bar */}
-      <div
-        className="py-4 px-4"
-        style={{ background: "#070b19" }}
-      >
-        <div className="container-site flex flex-col sm:flex-row items-center justify-between gap-3 text-gray-400 text-xs">
-          <p>
-            © 2021–2026 Bangalore Super Strikers Soccer School &nbsp;|&nbsp;
+        {/* Bottom Copyright & Legal Bar */}
+        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#7ea6d9]">
+          <p className="text-center sm:text-left">
+            © 2021–2026 Bangalore Super Strikers FC &nbsp;|&nbsp;
             <Link href="/privacy_policy" className="hover:text-[#e9d319] transition-colors">
               Privacy Policy
             </Link>
@@ -229,13 +211,13 @@ export default function Footer() {
               Terms
             </Link>
           </p>
-          <p className="text-gray-400">
+          <p className="text-white/65">
             Designed &amp; developed by{" "}
             <a
               href="https://aibuildinfra.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#e9d319] hover:text-white font-bold transition-colors underline decoration-[#e9d319]/40 hover:decoration-white"
+              className="text-[#e9d319] hover:text-white font-bold transition-colors"
             >
               AI BuildInfra
             </a>
@@ -245,4 +227,3 @@ export default function Footer() {
     </footer>
   );
 }
-
