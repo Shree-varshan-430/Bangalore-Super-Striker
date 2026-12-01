@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import initialPlayersData from "@/content/players.json";
 import initialCoachesData from "@/content/coaches.json";
+import SquadShowcaseCarousel from "@/components/players/SquadShowcaseCarousel";
 import {
   getPositionCategory,
   POSITION_CATEGORIES,
@@ -118,46 +119,43 @@ export default function PlayersPage() {
     "YOUTH ACADEMY": playersList.filter((p) => p.category === "YOUTH ACADEMY").length,
   }), [playersList]);
 
+  // Filtered players for the RCB-style Spotlight Carousel
+  const showcasePlayers = useMemo(() => {
+    return playersList.filter((p) => {
+      const matchCohort = selectedCohort === "ALL" || p.category === selectedCohort;
+      const matchPos =
+        selectedPosition === "ALL" || getPositionCategory(p.position) === selectedPosition;
+      return matchCohort && matchPos;
+    });
+  }, [playersList, selectedCohort, selectedPosition]);
+
   return (
     <>
       <PageHero
         title="Players Roster"
         backgroundImage="/assets/imgs/clubs/team-2.jpg"
-        crumbs={[{ label: "Players" }]}
+        crumbs={[{ label: "Teams & Squad" }]}
       />
 
-      <section className="py-14 sm:py-20 bg-white" aria-label="Official Players Roster">
-        <div className="container-site max-w-7xl mx-auto px-4 sm:px-6">
-
-          {/* Header */}
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-            <span className="text-[11px] font-black uppercase tracking-[0.2em] px-3.5 py-1 rounded-md mb-3 inline-block font-sans bg-[#e9d319] text-[#11123c]">
-              BANGALORE SUPER STRIKERS FC
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-[#11123c] mb-3">
-              OFFICIAL SQUAD ROSTER
-            </h2>
-            <p className="text-sm sm:text-base text-gray-600 font-sans">
-              Our registered squad athletes organized per batch across Strikers, Midfielders, Defenders, and Goalkeepers.
-            </p>
-          </div>
-
-          {/* Batch Selector Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
+      {/* Top Underlined Batch Tabs + Position Filter + RCB-Style Squad Showcase */}
+      <section className="pt-10 sm:pt-14 bg-white" aria-label="Featured Squad Showcase">
+        <div className="container-site max-w-6xl mx-auto px-4 sm:px-6 text-center mb-6">
+          {/* Underlined Team Category Tabs (RCB MEN | WOMEN style) */}
+          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 mb-5">
             {(["ALL", "SENIOR SQUAD", "DEVELOPMENT SQUAD", "YOUTH ACADEMY"] as Cohort[]).map((tab) => {
               const isActive = selectedCohort === tab;
               return (
                 <button
                   key={tab}
                   onClick={() => setSelectedCohort(tab)}
-                  className={`px-4 sm:px-5 py-2.5 rounded-xl font-display font-black text-xs sm:text-sm uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                  className={`pb-2 font-display font-black text-sm sm:text-xl md:text-2xl uppercase tracking-wide transition-all duration-200 cursor-pointer border-b-2 ${
                     isActive
-                      ? "bg-[#11123c] text-white shadow-md ring-2 ring-[#e9d319]/40"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      ? "text-[#1B4193] border-[#1B4193]"
+                      : "text-gray-500 border-transparent hover:text-[#11123c]"
                   }`}
                 >
-                  {tab === "ALL" ? "All Batches" : tab}
-                  <span className={`ml-2 text-[10px] font-sans font-bold ${isActive ? "text-[#e9d319]" : "text-gray-400"}`}>
+                  {tab === "ALL" ? "ALL SQUADS" : tab}
+                  <span className="ml-1.5 text-xs font-bold align-middle text-gray-400">
                     ({cohortCounts[tab]})
                   </span>
                 </button>
@@ -165,31 +163,69 @@ export default function PlayersPage() {
             })}
           </div>
 
-          {/* Position Filter Pills (Optional Quick Filter) */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-12 sm:mb-16 pb-6 border-b border-gray-100">
+          {/* Clean Line + Wordings Position Filters */}
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <button
               onClick={() => setSelectedPosition("ALL")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+              className={`inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer py-1 ${
                 selectedPosition === "ALL"
-                  ? "bg-[#1B4193] text-white shadow-xs"
-                  : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200"
+                  ? "text-[#11123c]"
+                  : "text-gray-400 hover:text-[#11123c]"
               }`}
             >
+              <span
+                className={`w-4 h-[2px] ${
+                  selectedPosition === "ALL" ? "bg-[#e9d319]" : "bg-transparent"
+                }`}
+              />
               All Positions
             </button>
-            {POSITION_CATEGORIES.map((cat) => (
-              <button
-                key={cat.key}
-                onClick={() => setSelectedPosition(cat.key)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                  selectedPosition === cat.key
-                    ? "bg-[#1B4193] text-white shadow-xs"
-                    : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+            {POSITION_CATEGORIES.map((cat) => {
+              const active = selectedPosition === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  onClick={() => setSelectedPosition(cat.key)}
+                  className={`inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer py-1 ${
+                    active ? "text-[#11123c]" : "text-gray-400 hover:text-[#11123c]"
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-[2px] ${
+                      active ? "bg-[#e9d319]" : "bg-transparent"
+                    }`}
+                  />
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Full-Bleed RCB-Inspired Squad Spotlight Arena */}
+        <SquadShowcaseCarousel
+          players={showcasePlayers}
+          activeBatchLabel={selectedCohort === "ALL" ? "ALL SQUADS" : selectedCohort}
+        />
+      </section>
+
+      <section className="py-14 sm:py-20 bg-white" aria-label="Full Players Roster">
+        <div className="container-site max-w-7xl mx-auto px-4 sm:px-6">
+
+          {/* Full Roster Header with Line + Wordings */}
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="inline-flex items-center justify-center gap-3 mb-2">
+              <span className="w-8 h-[2px] bg-[#e9d319]" aria-hidden />
+              <span className="text-[11px] font-black uppercase tracking-[2.5px] text-[#11123c] font-sans">
+                BANGALORE SUPER STRIKERS FC
+              </span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#11123c] mb-2">
+              FULL BATCH &amp; POSITION DIRECTORY
+            </h2>
+            <p className="text-sm text-gray-600 font-sans">
+              Browse all registered players per batch organized across Strikers, Midfielders, Defenders, and Goalkeepers.
+            </p>
           </div>
 
           {/* BATCH-WISE DISPLAY */}
