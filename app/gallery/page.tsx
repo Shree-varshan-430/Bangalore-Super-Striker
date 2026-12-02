@@ -5,6 +5,7 @@ import PageHero from "@/components/layout/PageHero";
 import Image from "next/image";
 import { X, ZoomIn, Play, Video, Camera, ExternalLink } from "lucide-react";
 import PaginationControls from "@/components/common/PaginationControls";
+import { sortByDateDesc } from "@/lib/sortByDate";
 import initialGalleryData from "@/content/gallery.json";
 import initialVideosData from "@/content/videos.json";
 
@@ -68,8 +69,9 @@ export default function GalleryPage() {
   }, [photos, selectedTag]);
 
   const filteredVideos = useMemo(() => {
-    if (selectedTag === "All") return videos;
-    return videos.filter(
+    const sorted = sortByDateDesc(videos);
+    if (selectedTag === "All") return sorted;
+    return sorted.filter(
       (vid) => (vid.category || "").toLowerCase() === selectedTag.toLowerCase()
     );
   }, [videos, selectedTag]);

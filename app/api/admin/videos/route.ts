@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
+import { sortByDateDesc } from "@/lib/sortByDate";
 import fs from "fs";
 import path from "path";
 
@@ -17,7 +18,7 @@ function getVideos(): any[] {
 }
 
 function saveVideos(data: any[]) {
-  fs.writeFileSync(videosFilePath, JSON.stringify(data, null, 2));
+  fs.writeFileSync(videosFilePath, JSON.stringify(sortByDateDesc(data), null, 2));
 }
 
 // Extract YouTube ID from various YouTube URL formats
@@ -31,7 +32,7 @@ function extractYouTubeId(urlOrId: string): string {
 }
 
 export async function GET() {
-  const videos = getVideos();
+  const videos = sortByDateDesc(getVideos());
   return NextResponse.json(videos);
 }
 

@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { Play } from "lucide-react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
+import { sortByDateDesc } from "@/lib/sortByDate";
 import initialVideos from "@/content/videos.json";
 
 export default function VideoSection() {
@@ -29,8 +30,8 @@ export default function VideoSection() {
     fetchLatestVideos();
   }, []);
 
-  // Strictly display latest 3 videos on homepage
-  const displayVideos = videos.slice(0, 3);
+  // Strictly display latest 3 videos on homepage (newest first)
+  const displayVideos = sortByDateDesc(videos).slice(0, 3);
 
   return (
     <section

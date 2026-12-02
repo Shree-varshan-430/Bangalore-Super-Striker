@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calendar, Tag } from "lucide-react";
 import PaginationControls from "@/components/common/PaginationControls";
+import { sortByDateDesc } from "@/lib/sortByDate";
 
 export interface NewsArticleItem {
   id: number | string;
@@ -54,8 +55,9 @@ export default function BlogsDirectoryClient({
   }, [articles]);
 
   const filteredArticles = useMemo(() => {
-    if (selectedTag === "ALL") return articles;
-    return articles.filter(
+    const sorted = sortByDateDesc(articles);
+    if (selectedTag === "ALL") return sorted;
+    return sorted.filter(
       (a) => (a.tag || "").trim().toLowerCase() === selectedTag.toLowerCase()
     );
   }, [articles, selectedTag]);

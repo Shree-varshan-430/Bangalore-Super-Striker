@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
+import { sortByDateDesc } from "@/lib/sortByDate";
 import fs from "fs";
 import path from "path";
 
@@ -21,13 +22,14 @@ function getNewsList(): any[] {
 }
 
 function saveNewsList(list: any[]) {
-  fs.writeFileSync(newsFilePath, JSON.stringify(list, null, 2));
+  const sorted = sortByDateDesc(list);
+  fs.writeFileSync(newsFilePath, JSON.stringify(sorted, null, 2));
   // Keep achievements.json synchronized so legacy routes continue smoothly
-  fs.writeFileSync(achFilePath, JSON.stringify(list, null, 2));
+  fs.writeFileSync(achFilePath, JSON.stringify(sorted, null, 2));
 }
 
 export async function GET() {
-  const news = getNewsList();
+  const news = sortByDateDesc(getNewsList());
   return NextResponse.json(news);
 }
 
