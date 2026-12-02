@@ -138,8 +138,16 @@ export async function DELETE(request: Request) {
     saveNewsList(filtered);
 
     return NextResponse.json({ success: true, message: "Article deleted" });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error deleting news article:", error);
-    return NextResponse.json({ error: "Failed to delete article" }, { status: 500 });
+    const isReadOnly = error?.code === "EROFS" || error?.code === "EACCES";
+    return NextResponse.json(
+      {
+        error: isReadOnly
+          ? "Live Netlify filesystem is read-only. Delete/edit locally or move to Plesk/VPS for live Admin writes."
+          : "Failed to delete article",
+      },
+      { status: 500 }
+    );
   }
 }

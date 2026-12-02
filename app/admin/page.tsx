@@ -448,8 +448,13 @@ export default function AdminDashboardPage() {
   const handleDeleteNews = async (id: number | string) => {
     if (!confirm("Are you sure you want to delete this article?")) return;
     try {
-      const res = await fetch(`/api/admin/news?id=${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to delete article");
+      const res = await fetch(`/api/admin/news?id=${encodeURIComponent(String(id))}`, {
+        method: "DELETE",
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to delete article");
+      setNews((prev) => prev.filter((item) => String(item.id) !== String(id)));
       showStatus("Article deleted!");
       fetchAllData();
     } catch (err: any) {
