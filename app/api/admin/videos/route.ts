@@ -1,24 +1,17 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
 import { sortByDateDesc } from "@/lib/sortByDate";
-import fs from "fs";
+import { readJsonContent, writeJsonContent } from "@/lib/contentStore";
 import path from "path";
 
 const videosFilePath = path.join(process.cwd(), "content", "videos.json");
 
-function getVideos(): any[] {
-  try {
-    if (fs.existsSync(videosFilePath)) {
-      return JSON.parse(fs.readFileSync(videosFilePath, "utf8"));
-    }
-  } catch (err) {
-    console.error("Error reading videos file:", err);
-  }
-  return [];
+async function getVideos(): Promise<any[]> {
+  return await readJsonContent<any[]>("videos", videosFilePath, []);
 }
 
-function saveVideos(data: any[]) {
-  fs.writeFileSync(videosFilePath, JSON.stringify(sortByDateDesc(data), null, 2));
+async function saveVideos(data: any[]) {
+  await writeJsonContent("videos", videosFilePath, sortByDateDesc(data));
 }
 
 // Extract YouTube ID from various YouTube URL formats
@@ -32,8 +25,10 @@ function extractYouTubeId(urlOrId: string): string {
 }
 
 export async function GET() {
-  const videos = sortByDateDesc(getVideos());
-  return NextResponse.json(videos);
+  const videos = sortByDateDesc(await getVideos());
+  return NextResponse.json(videos, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function POST(request: Request) {
@@ -53,7 +48,7 @@ export async function POST(request: Request) {
     const videoId = extractYouTubeId(youtubeUrl);
     const autoThumbnail = thumbnail?.trim() || `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
 
-    const videos = getVideos();
+    const videos = await getVideos();
     const newVideo = {
       id: videoId,
       title: title.trim(),
@@ -66,7 +61,7 @@ export async function POST(request: Request) {
     };
 
     const updated = [newVideo, ...videos];
-    saveVideos(updated);
+    await saveVideos(updated);
 
     return NextResponse.json({ success: true, video: newVideo });
   } catch (error) {
@@ -89,7 +84,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Video ID is required" }, { status: 400 });
     }
 
-    const videos = getVideos();
+    const videos = await getVideos();
     const index = videos.findIndex((item) => String(item.id) === String(id));
     if (index === -1) {
       return NextResponse.json({ error: "Video not found" }, { status: 404 });
@@ -110,7 +105,7 @@ export async function PUT(request: Request) {
       featuredOnHome: featuredOnHome !== undefined ? Boolean(featuredOnHome) : videos[index].featuredOnHome,
     };
 
-    saveVideos(videos);
+    await saveVideos(videos);
     return NextResponse.json({ success: true, video: videos[index] });
   } catch (error) {
     console.error("Error updating video:", error);
@@ -132,9 +127,9 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Video ID is required" }, { status: 400 });
     }
 
-    const videos = getVideos();
+    const videos = await getVideos();
     const filtered = videos.filter((item) => String(item.id) !== String(id));
-    saveVideos(filtered);
+    await saveVideos(filtered);
 
     return NextResponse.json({ success: true, message: "Video deleted" });
   } catch (error) {

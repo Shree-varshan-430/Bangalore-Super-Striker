@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
-import fs from "fs";
+import { readJsonContent, writeJsonContent } from "@/lib/contentStore";
 import path from "path";
 
 const playersFilePath = path.join(process.cwd(), "content", "players.json");
@@ -18,24 +18,19 @@ export interface PlayerRecord {
   image: string;
 }
 
-function getPlayers(): PlayerRecord[] {
-  try {
-    if (fs.existsSync(playersFilePath)) {
-      return JSON.parse(fs.readFileSync(playersFilePath, "utf8"));
-    }
-  } catch (err) {
-    console.error("Error reading players file:", err);
-  }
-  return [];
+async function getPlayers(): Promise<PlayerRecord[]> {
+  return await readJsonContent<PlayerRecord[]>("players", playersFilePath, []);
 }
 
-function savePlayers(data: PlayerRecord[]) {
-  fs.writeFileSync(playersFilePath, JSON.stringify(data, null, 2), "utf8");
+async function savePlayers(data: PlayerRecord[]) {
+  await writeJsonContent("players", playersFilePath, data);
 }
 
 export async function GET() {
-  const players = getPlayers();
-  return NextResponse.json(players);
+  const players = await getPlayers();
+  return NextResponse.json(players, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function POST(request: Request) {
@@ -57,7 +52,7 @@ export async function POST(request: Request) {
         ? category
         : "DEVELOPMENT SQUAD";
 
-    let players = getPlayers();
+    let players = await getPlayers();
     const nextId =
       players.length > 0 ? Math.max(...players.map((p) => Number(p.id) || 0)) + 1 : 1;
 
@@ -84,7 +79,7 @@ export async function POST(request: Request) {
     };
 
     const updated = [newPlayer, ...players];
-    savePlayers(updated);
+    await savePlayers(updated);
 
     return NextResponse.json({ success: true, player: newPlayer });
   } catch (error) {
@@ -107,7 +102,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Player ID is required" }, { status: 400 });
     }
 
-    let players = getPlayers();
+    let players = await getPlayers();
     const index = players.findIndex((item) => Number(item.id) === Number(id));
 
     if (index === -1) {
@@ -143,7 +138,7 @@ export async function PUT(request: Request) {
       image: image?.trim() || existing.image,
     };
 
-    savePlayers(players);
+    await savePlayers(players);
 
     return NextResponse.json({ success: true, player: players[index] });
   } catch (error) {
@@ -166,9 +161,9 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Player ID is required" }, { status: 400 });
     }
 
-    const players = getPlayers();
+    const players = await getPlayers();
     const filtered = players.filter((item) => Number(item.id) !== Number(id));
-    savePlayers(filtered);
+    await savePlayers(filtered);
 
     return NextResponse.json({ success: true, message: "Player profile deleted successfully" });
   } catch (error) {

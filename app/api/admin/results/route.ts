@@ -1,28 +1,23 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
-import fs from "fs";
+import { readJsonContent, writeJsonContent } from "@/lib/contentStore";
 import path from "path";
 
 const fixturesFilePath = path.join(process.cwd(), "content", "fixtures.json");
 
-function getFixtures(): any {
-  try {
-    if (fs.existsSync(fixturesFilePath)) {
-      return JSON.parse(fs.readFileSync(fixturesFilePath, "utf8"));
-    }
-  } catch (err) {
-    console.error("Error reading fixtures file:", err);
-  }
-  return { lastResult: {}, nextMatch: null };
+async function getFixtures(): Promise<any> {
+  return await readJsonContent<any>("fixtures", fixturesFilePath, { lastResult: {}, nextMatch: null });
 }
 
-function saveFixtures(data: any) {
-  fs.writeFileSync(fixturesFilePath, JSON.stringify(data, null, 2));
+async function saveFixtures(data: any) {
+  await writeJsonContent("fixtures", fixturesFilePath, data);
 }
 
 export async function GET() {
-  const data = getFixtures();
-  return NextResponse.json(data);
+  const data = await getFixtures();
+  return NextResponse.json(data, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function PUT(request: Request) {
@@ -33,7 +28,7 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-    const data = getFixtures();
+    const data = await getFixtures();
 
     data.lastResult = {
       ...data.lastResult,
@@ -65,7 +60,7 @@ export async function PUT(request: Request) {
       };
     }
 
-    saveFixtures(data);
+    await saveFixtures(data);
     return NextResponse.json({ success: true, fixtures: data });
   } catch (error) {
     console.error("Error updating fixtures:", error);

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
-import fs from "fs";
+import { readJsonContent, writeJsonContent } from "@/lib/contentStore";
 import path from "path";
 
 const popupFilePath = path.join(process.cwd(), "content", "popup-ad.json");
@@ -14,29 +14,26 @@ export interface PopupAdConfig {
   updatedAt?: string;
 }
 
-function getPopupAd(): PopupAdConfig {
-  try {
-    if (fs.existsSync(popupFilePath)) {
-      return JSON.parse(fs.readFileSync(popupFilePath, "utf8"));
-    }
-  } catch (err) {
-    console.error("Error reading popup-ad.json:", err);
-  }
-  return {
-    enabled: false,
-    image: "",
-    title: "",
-    ctaLabel: "",
-    ctaHref: "",
-  };
+const DEFAULT_POPUP: PopupAdConfig = {
+  enabled: false,
+  image: "",
+  title: "",
+  ctaLabel: "",
+  ctaHref: "",
+};
+
+async function getPopupAd(): Promise<PopupAdConfig> {
+  return await readJsonContent<PopupAdConfig>("popup-ad", popupFilePath, DEFAULT_POPUP);
 }
 
-function savePopupAd(data: PopupAdConfig) {
-  fs.writeFileSync(popupFilePath, JSON.stringify(data, null, 2), "utf8");
+async function savePopupAd(data: PopupAdConfig) {
+  await writeJsonContent("popup-ad", popupFilePath, data);
 }
 
 export async function GET() {
-  return NextResponse.json(getPopupAd());
+  return NextResponse.json(await getPopupAd(), {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function PUT(request: Request) {
@@ -47,7 +44,7 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-    const existing = getPopupAd();
+    const existing = await getPopupAd();
 
     const updated: PopupAdConfig = {
       enabled: body.enabled !== undefined ? Boolean(body.enabled) : existing.enabled,
@@ -58,7 +55,7 @@ export async function PUT(request: Request) {
       updatedAt: new Date().toISOString(),
     };
 
-    savePopupAd(updated);
+    await savePopupAd(updated);
     return NextResponse.json({ success: true, popupAd: updated });
   } catch (error) {
     console.error("Error saving popup-ad.json:", error);

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
-import fs from "fs";
+import { readJsonContent, writeJsonContent } from "@/lib/contentStore";
 import path from "path";
 
 const tournamentsFilePath = path.join(process.cwd(), "content", "tournaments.json");
@@ -14,24 +14,19 @@ export interface TournamentItem {
   location: string;
 }
 
-function getTournaments(): TournamentItem[] {
-  try {
-    if (fs.existsSync(tournamentsFilePath)) {
-      return JSON.parse(fs.readFileSync(tournamentsFilePath, "utf8"));
-    }
-  } catch (err) {
-    console.error("Error reading tournaments file:", err);
-  }
-  return [];
+async function getTournaments(): Promise<TournamentItem[]> {
+  return await readJsonContent<TournamentItem[]>("achievements", tournamentsFilePath, []);
 }
 
-function saveTournaments(data: TournamentItem[]) {
-  fs.writeFileSync(tournamentsFilePath, JSON.stringify(data, null, 2));
+async function saveTournaments(data: TournamentItem[]) {
+  await writeJsonContent("achievements", tournamentsFilePath, data);
 }
 
 export async function GET() {
-  const tournaments = getTournaments();
-  return NextResponse.json(tournaments);
+  const tournaments = await getTournaments();
+  return NextResponse.json(tournaments, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function POST(request: Request) {
@@ -54,7 +49,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Result or honor achieved is required" }, { status: 400 });
     }
 
-    const tournaments = getTournaments();
+    const tournaments = await getTournaments();
     const nextId =
       tournaments.length > 0
         ? Math.max(...tournaments.map((t) => Number(t.id) || 0)) + 1
@@ -71,7 +66,7 @@ export async function POST(request: Request) {
 
     // Prepend new achievement at the top so it's immediately visible
     const updated = [newRecord, ...tournaments];
-    saveTournaments(updated);
+    await saveTournaments(updated);
 
     return NextResponse.json({ success: true, achievement: newRecord });
   } catch (error) {
@@ -94,7 +89,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Achievement ID is required" }, { status: 400 });
     }
 
-    const tournaments = getTournaments();
+    const tournaments = await getTournaments();
     const index = tournaments.findIndex((item) => Number(item.id) === Number(id));
 
     if (index === -1) {
@@ -110,7 +105,7 @@ export async function PUT(request: Request) {
       location: location?.trim() ?? tournaments[index].location,
     };
 
-    saveTournaments(tournaments);
+    await saveTournaments(tournaments);
 
     return NextResponse.json({ success: true, achievement: tournaments[index] });
   } catch (error) {
@@ -133,9 +128,9 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Achievement ID is required" }, { status: 400 });
     }
 
-    const tournaments = getTournaments();
+    const tournaments = await getTournaments();
     const filtered = tournaments.filter((item) => Number(item.id) !== Number(id));
-    saveTournaments(filtered);
+    await saveTournaments(filtered);
 
     return NextResponse.json({ success: true, message: "Achievement deleted successfully" });
   } catch (error) {

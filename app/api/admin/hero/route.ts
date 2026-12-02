@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
-import fs from "fs";
+import { readJsonContent, writeJsonContent } from "@/lib/contentStore";
 import path from "path";
 
 const heroFilePath = path.join(process.cwd(), "content", "hero.json");
@@ -24,24 +24,19 @@ export interface HeroSlideRecord {
   objectPosition?: string;
 }
 
-function getHeroSlides(): HeroSlideRecord[] {
-  try {
-    if (fs.existsSync(heroFilePath)) {
-      return JSON.parse(fs.readFileSync(heroFilePath, "utf8"));
-    }
-  } catch (err) {
-    console.error("Error reading hero file:", err);
-  }
-  return [];
+async function getHeroSlides(): Promise<HeroSlideRecord[]> {
+  return await readJsonContent<HeroSlideRecord[]>("hero", heroFilePath, []);
 }
 
-function saveHeroSlides(data: HeroSlideRecord[]) {
-  fs.writeFileSync(heroFilePath, JSON.stringify(data, null, 2), "utf8");
+async function saveHeroSlides(data: HeroSlideRecord[]) {
+  await writeJsonContent("hero", heroFilePath, data);
 }
 
 export async function GET() {
-  const slides = getHeroSlides();
-  return NextResponse.json(slides);
+  const slides = await getHeroSlides();
+  return NextResponse.json(slides, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function POST(request: Request) {
@@ -61,7 +56,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const slides = getHeroSlides();
+    const slides = await getHeroSlides();
     const newSlide: HeroSlideRecord = {
       id: `ad-${Date.now()}`,
       image: image.trim(),
@@ -85,7 +80,7 @@ export async function POST(request: Request) {
 
     // New advertisements default to top of carousel
     const updated = [newSlide, ...slides];
-    saveHeroSlides(updated);
+    await saveHeroSlides(updated);
 
     return NextResponse.json({ success: true, slide: newSlide }, { status: 201 });
   } catch (err: any) {
@@ -108,7 +103,7 @@ export async function PUT(request: Request) {
 
     // Handle full re-order if provided
     if (Array.isArray(slidesOrder)) {
-      saveHeroSlides(slidesOrder);
+      await saveHeroSlides(slidesOrder);
       return NextResponse.json({ success: true, count: slidesOrder.length });
     }
 
@@ -116,7 +111,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Slide ID is required" }, { status: 400 });
     }
 
-    const slides = getHeroSlides();
+    const slides = await getHeroSlides();
     const idx = slides.findIndex((s) => String(s.id) === String(id));
     if (idx === -1) {
       return NextResponse.json({ error: "Slide not found" }, { status: 404 });
@@ -135,7 +130,7 @@ export async function PUT(request: Request) {
       objectPosition: objectPosition !== undefined ? objectPosition.trim() : slides[idx].objectPosition,
     };
 
-    saveHeroSlides(slides);
+    await saveHeroSlides(slides);
     return NextResponse.json({ success: true, slide: slides[idx] });
   } catch (err: any) {
     return NextResponse.json(
@@ -159,14 +154,14 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Slide ID is required" }, { status: 400 });
     }
 
-    const slides = getHeroSlides();
+    const slides = await getHeroSlides();
     const filtered = slides.filter((s) => String(s.id) !== String(id));
 
     if (filtered.length === slides.length) {
       return NextResponse.json({ error: "Slide not found" }, { status: 404 });
     }
 
-    saveHeroSlides(filtered);
+    await saveHeroSlides(filtered);
     return NextResponse.json({ success: true, remaining: filtered.length });
   } catch (err: any) {
     return NextResponse.json(

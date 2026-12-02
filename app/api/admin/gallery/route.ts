@@ -1,28 +1,23 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
-import fs from "fs";
+import { readJsonContent, writeJsonContent } from "@/lib/contentStore";
 import path from "path";
 
 const galleryFilePath = path.join(process.cwd(), "content", "gallery.json");
 
-function getGallery(): any[] {
-  try {
-    if (fs.existsSync(galleryFilePath)) {
-      return JSON.parse(fs.readFileSync(galleryFilePath, "utf8"));
-    }
-  } catch (err) {
-    console.error("Error reading gallery file:", err);
-  }
-  return [];
+async function getGallery(): Promise<any[]> {
+  return await readJsonContent<any[]>("gallery", galleryFilePath, []);
 }
 
-function saveGallery(data: any[]) {
-  fs.writeFileSync(galleryFilePath, JSON.stringify(data, null, 2));
+async function saveGallery(data: any[]) {
+  await writeJsonContent("gallery", galleryFilePath, data);
 }
 
 export async function GET() {
-  const gallery = getGallery();
-  return NextResponse.json(gallery);
+  const gallery = await getGallery();
+  return NextResponse.json(gallery, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function POST(request: Request) {
@@ -39,7 +34,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Title and image source are required" }, { status: 400 });
     }
 
-    const gallery = getGallery();
+    const gallery = await getGallery();
     const nextId = String(Date.now());
 
     const newPhoto = {
@@ -51,7 +46,7 @@ export async function POST(request: Request) {
     };
 
     const updated = [newPhoto, ...gallery];
-    saveGallery(updated);
+    await saveGallery(updated);
 
     return NextResponse.json({ success: true, photo: newPhoto });
   } catch (error) {
@@ -74,7 +69,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Photo ID is required" }, { status: 400 });
     }
 
-    const gallery = getGallery();
+    const gallery = await getGallery();
     const index = gallery.findIndex((item) => String(item.id) === String(id));
     if (index === -1) {
       return NextResponse.json({ error: "Photo not found" }, { status: 404 });
@@ -88,7 +83,7 @@ export async function PUT(request: Request) {
       date: date ?? gallery[index].date,
     };
 
-    saveGallery(gallery);
+    await saveGallery(gallery);
     return NextResponse.json({ success: true, photo: gallery[index] });
   } catch (error) {
     console.error("Error updating photo in gallery:", error);
@@ -110,9 +105,9 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Photo ID is required" }, { status: 400 });
     }
 
-    const gallery = getGallery();
+    const gallery = await getGallery();
     const filtered = gallery.filter((item) => String(item.id) !== String(id));
-    saveGallery(filtered);
+    await saveGallery(filtered);
 
     return NextResponse.json({ success: true, message: "Photo deleted" });
   } catch (error) {
