@@ -286,7 +286,9 @@ export default function CoachesManager({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCoaches.map((coach) => (
+          {filteredCoaches.map((coach) => {
+            const rank = sortedCoaches.findIndex((c) => c.id === coach.id) + 1;
+            return (
             <div
               key={coach.id}
               className="group bg-white rounded-2xl border border-gray-200 shadow-xs hover:shadow-lg hover:border-[#1B4193] transition-all flex flex-col justify-between overflow-hidden"
@@ -335,12 +337,12 @@ export default function CoachesManager({
               <div className="p-3 bg-gray-50 border-t border-gray-150 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1">
                   <span className="text-[11px] font-bold text-gray-500 mr-1">
-                    #{coach.order || coach.id}
+                    #{rank}
                   </span>
                   <button
                     type="button"
-                    disabled={reorderingId === coach.id || (coach.order || 1) <= 1}
-                    onClick={() => handleMoveOrder(coach, (coach.order || 1) - 1)}
+                    disabled={reorderingId === coach.id || rank <= 1}
+                    onClick={() => handleMoveOrder(coach, rank - 1)}
                     className="p-1 rounded bg-white border border-gray-200 text-gray-600 hover:text-[#1B4193] hover:border-[#1B4193] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     title="Move Up"
                   >
@@ -348,8 +350,8 @@ export default function CoachesManager({
                   </button>
                   <button
                     type="button"
-                    disabled={reorderingId === coach.id || (coach.order || coaches.length) >= coaches.length}
-                    onClick={() => handleMoveOrder(coach, (coach.order || 1) + 1)}
+                    disabled={reorderingId === coach.id || rank >= sortedCoaches.length}
+                    onClick={() => handleMoveOrder(coach, rank + 1)}
                     className="p-1 rounded bg-white border border-gray-200 text-gray-600 hover:text-[#1B4193] hover:border-[#1B4193] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     title="Move Down"
                   >
@@ -375,7 +377,8 @@ export default function CoachesManager({
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

@@ -902,10 +902,10 @@ export default function AdminDashboardPage() {
 
         {/* Right Main Content */}
         <main className="flex-1 w-full space-y-6">
-          {/* Toast Notification */}
+          {/* Floating Toast Notification (always visible even when scrolled) */}
           {statusMessage && (
             <div
-              className={`p-4 rounded-xl flex items-center gap-3 text-sm font-bold shadow-md transition-all ${
+              className={`fixed bottom-6 right-6 z-[1100] max-w-md p-4 rounded-xl flex items-center gap-3 text-sm font-bold shadow-2xl transition-all ${
                 statusMessage.type === "success"
                   ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                   : "bg-red-50 text-red-800 border border-red-200"
