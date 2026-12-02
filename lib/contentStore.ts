@@ -5,24 +5,42 @@ import { getStore } from "@netlify/blobs";
 const STORE_NAME = "bssfc-content";
 const UPLOADS_STORE_NAME = "bssfc-uploads";
 
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+    ),
+  ]);
+}
+
+function hasNetlifyBlobs(): boolean {
+  return Boolean(process.env.NETLIFY_BLOBS_CONTEXT);
+}
+
 /**
- * Reads JSON content from Netlify Blobs when running on Netlify (falling back
- * to the bundled local JSON file if no blob has been written yet), or directly
- * from the local filesystem during local development.
+ * Reads JSON content from Netlify Blobs when `NETLIFY_BLOBS_CONTEXT` is active
+ * (with a strict timeout so it never hangs), falling back to the bundled local JSON file.
  */
 export async function readJsonContent<T>(
   key: string,
   filePath: string,
   fallback: T
 ): Promise<T> {
-  try {
-    const store = getStore(STORE_NAME);
-    const blobData = await store.get(key, { type: "json" });
-    if (blobData !== null && blobData !== undefined) {
-      return blobData as T;
+  if (hasNetlifyBlobs()) {
+    try {
+      const store = getStore(STORE_NAME);
+      const blobData = await withTimeout(
+        store.get(key, { type: "json" }),
+        2500,
+        `Blob read (${key})`
+      );
+      if (blobData !== null && blobData !== undefined) {
+        return blobData as T;
+      }
+    } catch (err) {
+      console.warn(`Blob read fallback to local JSON (${key}):`, err);
     }
-  } catch {
-    // Expected during local `next dev` / `next start` when Netlify Blobs context is absent.
   }
 
   try {
@@ -37,17 +55,17 @@ export async function readJsonContent<T>(
 }
 
 /**
- * Writes JSON content to Netlify Blobs when deployed on Netlify (or when the
- * filesystem is read-only), and writes to the local JSON file in local dev.
+ * Writes JSON content to Netlify Blobs when `NETLIFY_BLOBS_CONTEXT` is active,
+ * or to the local JSON file during local development.
  */
 export async function writeJsonContent<T>(
   key: string,
   filePath: string,
   data: T
 ): Promise<void> {
-  if (process.env.NETLIFY === "true" || process.env.NETLIFY_BLOBS_CONTEXT) {
+  if (hasNetlifyBlobs()) {
     const store = getStore(STORE_NAME);
-    await store.setJSON(key, data);
+    await withTimeout(store.setJSON(key, data), 4000, `Blob write (${key})`);
     return;
   }
 
@@ -56,54 +74,47 @@ export async function writeJsonContent<T>(
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
     if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
-      const store = getStore(STORE_NAME);
-      await store.setJSON(key, data);
-      return;
+      const readOnlyErr = new Error(
+        "Cannot save changes in a read-only hosting environment. Please update locally and redeploy."
+      ) as NodeJS.ErrnoException;
+      readOnlyErr.code = code;
+      throw readOnlyErr;
     }
     throw err;
   }
 }
 
 /**
- * Saves an uploaded binary file to Netlify Blobs when running on Netlify (or
- * read-only hosting), returning `/api/uploads/<filename>`. Locally writes to
- * `public/assets/uploads/<filename>` and returns `/assets/uploads/<filename>`.
+ * Saves an uploaded binary file to Netlify Blobs when `NETLIFY_BLOBS_CONTEXT` is
+ * active, or to `public/assets/uploads/<filename>` locally.
  */
 export async function saveUploadedFile(
   filename: string,
   buffer: Buffer,
   contentType: string
 ): Promise<string> {
-  const saveToBlobs = async () => {
+  if (hasNetlifyBlobs()) {
     const store = getStore(UPLOADS_STORE_NAME);
     const arrayBuffer = buffer.buffer.slice(
       buffer.byteOffset,
       buffer.byteOffset + buffer.byteLength
     ) as ArrayBuffer;
-    await store.set(filename, arrayBuffer, {
-      metadata: { contentType: contentType || "application/octet-stream" },
-    });
+    await withTimeout(
+      store.set(filename, arrayBuffer, {
+        metadata: { contentType: contentType || "application/octet-stream" },
+      }),
+      5000,
+      `Blob upload (${filename})`
+    );
     return `/api/uploads/${encodeURIComponent(filename)}`;
-  };
-
-  if (process.env.NETLIFY === "true" || process.env.NETLIFY_BLOBS_CONTEXT) {
-    return await saveToBlobs();
   }
 
-  try {
-    const uploadsDir = path.join(process.cwd(), "public", "assets", "uploads");
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
-    fs.writeFileSync(path.join(uploadsDir, filename), buffer);
-    return `/assets/uploads/${filename}`;
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException)?.code;
-    if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
-      return await saveToBlobs();
-    }
-    throw err;
+  const uploadsDir = path.join(process.cwd(), "public", "assets", "uploads");
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
   }
+  fs.writeFileSync(path.join(uploadsDir, filename), buffer);
+  return `/assets/uploads/${filename}`;
 }
 
 /**
@@ -124,18 +135,24 @@ export async function readUploadedFile(
       ? "image/svg+xml"
       : "application/octet-stream";
 
-  try {
-    const store = getStore(UPLOADS_STORE_NAME);
-    const result = await store.getWithMetadata(filename, { type: "arrayBuffer" });
-    if (result && result.data) {
-      const metaType =
-        typeof result.metadata?.contentType === "string"
-          ? result.metadata.contentType
-          : fallbackType;
-      return { data: result.data, contentType: metaType };
+  if (hasNetlifyBlobs()) {
+    try {
+      const store = getStore(UPLOADS_STORE_NAME);
+      const result = await withTimeout(
+        store.getWithMetadata(filename, { type: "arrayBuffer" }),
+        3000,
+        `Blob read (${filename})`
+      );
+      if (result && result.data) {
+        const metaType =
+          typeof result.metadata?.contentType === "string"
+            ? result.metadata.contentType
+            : fallbackType;
+        return { data: result.data, contentType: metaType };
+      }
+    } catch (err) {
+      console.warn(`Blob upload read fallback (${filename}):`, err);
     }
-  } catch {
-    // Fallback to local filesystem when Netlify Blobs is not configured
   }
 
   const localPath = path.join(process.cwd(), "public", "assets", "uploads", filename);

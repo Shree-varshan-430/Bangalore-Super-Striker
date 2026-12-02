@@ -31,6 +31,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, url: publicUrl });
   } catch (error) {
     console.error("Upload error:", error);
-    return NextResponse.json({ error: "Failed to upload file" }, { status: 500 });
+    const code = (error as NodeJS.ErrnoException)?.code;
+    const message =
+      code === "EROFS" || code === "EACCES" || code === "EPERM"
+        ? "Cannot upload files in a read-only hosting environment. Please upload locally and redeploy."
+        : "Failed to upload file";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
