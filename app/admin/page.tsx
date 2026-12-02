@@ -206,11 +206,14 @@ export default function AdminDashboardPage() {
 
   const [uploadingImage, setUploadingImage] = useState(false);
 
-  // Check auth and load data
+  // Check auth and load data without blocking the UI on 9 sequential cold starts
   useEffect(() => {
     async function init() {
       try {
-        const authRes = await fetch("/api/admin/auth");
+        const authPromise = fetch("/api/admin/auth", { cache: "no-store" });
+        const dataPromise = fetchAllData();
+
+        const authRes = await authPromise;
         const authData = await authRes.json();
         if (!authData.authenticated) {
           router.push("/admin/login");
@@ -220,7 +223,9 @@ export default function AdminDashboardPage() {
           setAdminUsername(authData.username);
           setPasswordForm((prev) => ({ ...prev, newUsername: authData.username }));
         }
-        await fetchAllData();
+        // Show dashboard immediately once authenticated; sections populate as fetches resolve
+        setLoading(false);
+        await dataPromise;
       } catch (err) {
         router.push("/admin/login");
       } finally {
@@ -285,48 +290,40 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const fetchJsonSafe = async (url: string, init?: RequestInit) => {
+    const res = await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  };
+
   const fetchAllData = async () => {
-    try {
-      const [resNews, resFix, resGal, resVid, resAch, resPly, resCoa, resHero, resPopup] = await Promise.all([
-        fetch("/api/admin/news"),
-        fetch("/api/admin/results"),
-        fetch("/api/admin/gallery"),
-        fetch("/api/admin/videos"),
-        fetch("/api/admin/achievements"),
-        fetch("/api/admin/players"),
-        fetch("/api/admin/coaches", { cache: "no-store" }),
-        fetch("/api/admin/hero"),
-        fetch("/api/admin/popup-ad"),
-      ]);
-      const [dataNews, dataFix, dataGal, dataVid, dataAch, dataPly, dataCoa, dataHero, dataPopup] = await Promise.all([
-        resNews.json(),
-        resFix.json(),
-        resGal.json(),
-        resVid.json(),
-        resAch.json(),
-        resPly.json(),
-        resCoa.json(),
-        resHero.json(),
-        resPopup.json(),
-      ]);
-      setNews(dataNews || []);
-      setFixtures(dataFix || null);
-      setGallery(dataGal || []);
-      setVideos(dataVid || []);
-      setAchievements(dataAch || []);
-      setPlayers(dataPly || []);
-      setCoaches(dataCoa || []);
-      setHeroSlides(dataHero || []);
-      if (dataPopup) {
-        setPopupAd({
-          enabled: Boolean(dataPopup.enabled),
-          image: dataPopup.image || "",
-          title: dataPopup.title || "",
-          ctaLabel: dataPopup.ctaLabel || "",
-          ctaHref: dataPopup.ctaHref || "",
-        });
-      }
-    } catch (err) {
+    const tasks = [
+      fetchJsonSafe("/api/admin/news").then((d) => setNews(d || [])),
+      fetchJsonSafe("/api/admin/results").then((d) => setFixtures(d || null)),
+      fetchJsonSafe("/api/admin/gallery").then((d) => setGallery(d || [])),
+      fetchJsonSafe("/api/admin/videos").then((d) => setVideos(d || [])),
+      fetchJsonSafe("/api/admin/achievements").then((d) => setAchievements(d || [])),
+      fetchJsonSafe("/api/admin/players").then((d) => setPlayers(d || [])),
+      fetchJsonSafe("/api/admin/coaches", { cache: "no-store" }).then((d) => setCoaches(d || [])),
+      fetchJsonSafe("/api/admin/hero").then((d) => setHeroSlides(d || [])),
+      fetchJsonSafe("/api/admin/popup-ad").then((dataPopup) => {
+        if (dataPopup) {
+          setPopupAd({
+            enabled: Boolean(dataPopup.enabled),
+            image: dataPopup.image || "",
+            title: dataPopup.title || "",
+            ctaLabel: dataPopup.ctaLabel || "",
+            ctaHref: dataPopup.ctaHref || "",
+          });
+        }
+      }),
+    ];
+
+    const results = await Promise.allSettled(tasks);
+    if (results.every((r) => r.status === "rejected")) {
       showStatus("Error loading data", "error");
     }
   };
