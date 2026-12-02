@@ -1,31 +1,92 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import PageHero from "@/components/layout/PageHero";
 import Image from "next/image";
 import { X, ZoomIn, Play, Video, Camera, ExternalLink } from "lucide-react";
-import galleryData from "@/content/gallery.json";
-import videosData from "@/content/videos.json";
+import PaginationControls from "@/components/common/PaginationControls";
+import initialGalleryData from "@/content/gallery.json";
+import initialVideosData from "@/content/videos.json";
+
+const ITEMS_PER_PAGE = 18; // 6 rows x 3 columns
 
 export default function GalleryPage() {
   const [mediaType, setMediaType] = useState<"photos" | "videos">("photos");
+  const [photos, setPhotos] = useState(initialGalleryData || []);
+  const [videos, setVideos] = useState(initialVideosData || []);
   const [activeImage, setActiveImage] = useState<string | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [selectedTag, setSelectedTag] = useState<string>("All");
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
-  const photos = galleryData || [];
-  const videos = videosData || [];
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "videos") {
+        setMediaType("videos");
+      }
+    }
 
-  const photoTags = ["All", "Squad", "Matches", "Training", "Youth", "Tournaments"];
-  const videoCategories = ["All", "Match Highlights", "Training Reels", "Interviews", "BSSFC TV"];
+    async function loadFreshMedia() {
+      try {
+        const [resG, resV] = await Promise.all([
+          fetch("/api/admin/gallery", { cache: "no-store" }),
+          fetch("/api/admin/videos", { cache: "no-store" }),
+        ]);
+        if (resG.ok) {
+          const gData = await resG.json();
+          if (Array.isArray(gData) && gData.length > 0) setPhotos(gData);
+        }
+        if (resV.ok) {
+          const vData = await resV.json();
+          if (Array.isArray(vData) && vData.length > 0) setVideos(vData);
+        }
+      } catch {
+        // Fallback to static JSON
+      }
+    }
+    loadFreshMedia();
+  }, []);
 
-  const filteredPhotos = selectedTag === "All"
-    ? photos
-    : photos.filter((img) => img.tag === selectedTag);
+  const photoTags = useMemo(() => {
+    const base = ["Squad", "Matches", "Training", "Youth", "Tournaments"];
+    const dynamic = photos.map((p) => p.tag).filter(Boolean);
+    return ["All", ...Array.from(new Set([...base, ...dynamic]))];
+  }, [photos]);
 
-  const filteredVideos = selectedTag === "All"
-    ? videos
-    : videos.filter((vid) => vid.category === selectedTag);
+  const videoCategories = useMemo(() => {
+    const base = ["Match Highlights", "Training Reels", "Interviews", "BSSFC TV"];
+    const dynamic = videos.map((v) => v.category).filter(Boolean);
+    return ["All", ...Array.from(new Set([...base, ...dynamic]))];
+  }, [videos]);
+
+  const filteredPhotos = useMemo(() => {
+    if (selectedTag === "All") return photos;
+    return photos.filter(
+      (img) => (img.tag || "").toLowerCase() === selectedTag.toLowerCase()
+    );
+  }, [photos, selectedTag]);
+
+  const filteredVideos = useMemo(() => {
+    if (selectedTag === "All") return videos;
+    return videos.filter(
+      (vid) => (vid.category || "").toLowerCase() === selectedTag.toLowerCase()
+    );
+  }, [videos, selectedTag]);
+
+  const activeList = mediaType === "photos" ? filteredPhotos : filteredVideos;
+  const totalPages = Math.max(1, Math.ceil(activeList.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedPhotos = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredPhotos.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredPhotos, safePage]);
+
+  const paginatedVideos = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredVideos.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredVideos, safePage]);
 
   return (
     <>
@@ -57,11 +118,12 @@ export default function GalleryPage() {
               onClick={() => {
                 setMediaType("photos");
                 setSelectedTag("All");
+                setCurrentPage(1);
               }}
               className={`flex items-center gap-2 px-6 py-3 rounded-full font-display font-black text-xs uppercase tracking-wider transition-all cursor-pointer ${
                 mediaType === "photos"
                   ? "bg-[#11123c] text-[#e9d319] shadow-lg scale-102"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  : "bg-[#E8EBF4] text-[#11123C] hover:bg-[#dce1ee]"
               }`}
             >
               <Camera size={16} />
@@ -72,11 +134,12 @@ export default function GalleryPage() {
               onClick={() => {
                 setMediaType("videos");
                 setSelectedTag("All");
+                setCurrentPage(1);
               }}
               className={`flex items-center gap-2 px-6 py-3 rounded-full font-display font-black text-xs uppercase tracking-wider transition-all cursor-pointer ${
                 mediaType === "videos"
-                  ? "bg-[#1B4193] text-white shadow-lg scale-102"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  ? "bg-[#11123c] text-[#e9d319] shadow-lg scale-102"
+                  : "bg-[#E8EBF4] text-[#11123C] hover:bg-[#dce1ee]"
               }`}
             >
               <Video size={16} />
@@ -85,15 +148,18 @@ export default function GalleryPage() {
           </div>
 
           {/* Subcategory Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-10">
             {(mediaType === "photos" ? photoTags : videoCategories).map((t) => (
               <button
                 key={t}
-                onClick={() => setSelectedTag(t)}
-                className={`px-4 py-1.5 text-xs font-bold uppercase tracking-wider rounded-full transition-all duration-200 cursor-pointer ${
+                onClick={() => {
+                  setSelectedTag(t);
+                  setCurrentPage(1);
+                }}
+                className={`px-5 py-2 text-xs font-extrabold uppercase tracking-wider rounded-full transition-all duration-200 cursor-pointer ${
                   selectedTag === t
-                    ? "bg-[#1B4193] text-white shadow-md"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    ? "bg-[#11123C] text-[#e9d319] shadow-sm"
+                    : "bg-[#E8EBF4] text-[#11123C] hover:bg-[#dce1ee]"
                 }`}
               >
                 {t}
@@ -103,8 +169,8 @@ export default function GalleryPage() {
 
           {/* SECTION 1: PHOTO GALLERY */}
           {mediaType === "photos" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {filteredPhotos.map((img) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {paginatedPhotos.map((img) => (
                 <div
                   key={img.id}
                   className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer border border-gray-200/80"
@@ -115,7 +181,7 @@ export default function GalleryPage() {
                     alt={img.title}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-108"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#11123c]/90 via-[#11123c]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 text-white">
                     <span
@@ -137,7 +203,7 @@ export default function GalleryPage() {
           {/* SECTION 2: VIDEOS & BSSFC TV */}
           {mediaType === "videos" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredVideos.map((vid) => (
+              {paginatedVideos.map((vid) => (
                 <div
                   key={vid.id}
                   className="bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 border border-gray-200 flex flex-col group cursor-pointer"
@@ -199,6 +265,15 @@ export default function GalleryPage() {
               ))}
             </div>
           )}
+
+          {/* 6x3 Pagination for Photos & Videos */}
+          <PaginationControls
+            currentPage={safePage}
+            totalItems={activeList.length}
+            itemsPerPage={ITEMS_PER_PAGE}
+            onPageChange={setCurrentPage}
+            itemLabel={mediaType === "photos" ? "photos" : "videos"}
+          />
 
           {/* Image Lightbox Modal */}
           {activeImage && (

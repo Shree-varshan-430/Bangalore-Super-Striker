@@ -2,16 +2,35 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState, useEffect } from "react";
 import { Play } from "lucide-react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
-import videos from "@/content/videos.json";
-
-// Display up to 3 latest videos from content/videos.json
-const displayVideos = (videos && videos.length > 0 ? videos : []).slice(0, 3);
+import initialVideos from "@/content/videos.json";
 
 export default function VideoSection() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [videos, setVideos] = useState(initialVideos || []);
+
+  useEffect(() => {
+    async function fetchLatestVideos() {
+      try {
+        const res = await fetch("/api/admin/videos", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            setVideos(data);
+          }
+        }
+      } catch {
+        // Fallback to static JSON
+      }
+    }
+    fetchLatestVideos();
+  }, []);
+
+  // Strictly display latest 3 videos on homepage
+  const displayVideos = videos.slice(0, 3);
 
   return (
     <section
@@ -48,14 +67,12 @@ export default function VideoSection() {
             animate={inView ? { opacity: 1 } : {}}
             transition={{ delay: 0.3 }}
           >
-            <a
-              href="https://www.youtube.com/channel/UC1hf_p-XBtiIO3QyI5U43dQ"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/gallery?tab=videos"
               className="btn-outline text-xs px-5 py-2.5"
             >
               MORE VIDEOS
-            </a>
+            </Link>
           </motion.div>
         </div>
 

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState, useEffect } from "react";
 import { ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
@@ -92,6 +93,25 @@ function AchievementCard({
 
 export default function AchievementsSection() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
+  const initialList = (newsData && newsData.length > 0 ? newsData : achievements) as Achievement[];
+  const [articles, setArticles] = useState<Achievement[]>(initialList);
+
+  useEffect(() => {
+    async function fetchLatestNews() {
+      try {
+        const res = await fetch("/api/admin/news", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            setArticles(data);
+          }
+        }
+      } catch {
+        // Fallback to static JSON
+      }
+    }
+    fetchLatestNews();
+  }, []);
 
   return (
     <section
@@ -126,9 +146,9 @@ export default function AchievementsSection() {
           </motion.div>
         </div>
 
-        {/* 3-column strictly 6-card grid with zero-distortion layout */}
+        {/* 3-column strictly 6-card rolling grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {(newsData && newsData.length > 0 ? newsData : achievements).slice(0, 6).map((item, idx) => (
+          {articles.slice(0, 6).map((item, idx) => (
             <AchievementCard
               key={item.id}
               item={item}
