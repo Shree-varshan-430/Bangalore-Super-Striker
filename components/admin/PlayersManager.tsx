@@ -35,6 +35,7 @@ export type PlayerRecord = {
   position: string;
   bio: string;
   nationality: string;
+  dob?: string;
   image: string;
 };
 
@@ -72,6 +73,7 @@ export default function PlayersManager({
     position: string;
     bio: string;
     nationality: string;
+    dob: string;
     image: string;
   }>({
     name: "",
@@ -82,6 +84,7 @@ export default function PlayersManager({
     position: "",
     bio: "",
     nationality: "India",
+    dob: "",
     image: "/assets/imgs/clubs/Player1.jpeg",
   });
 
@@ -96,6 +99,7 @@ export default function PlayersManager({
       position: "",
       bio: "Registered Bangalore Super Strikers FC athlete developing through structured squad training and competitive match circuits.",
       nationality: "India",
+      dob: "",
       image: "/assets/imgs/clubs/Player1.jpeg",
     });
     setModalOpen(true);
@@ -112,6 +116,7 @@ export default function PlayersManager({
       position: player.position || "",
       bio: player.bio || "",
       nationality: player.nationality || "India",
+      dob: player.dob || "",
       image: player.image || "/assets/imgs/clubs/Player1.jpeg",
     });
     setModalOpen(true);
@@ -458,6 +463,12 @@ export default function PlayersManager({
                   <h4 className="font-display font-black text-base uppercase text-[#11123c] mb-1 truncate">
                     {player.name || `Player #${player.number}`}
                   </h4>
+                  {player.dob && (
+                    <p className="text-[11px] font-bold text-gray-500 mb-1">
+                      DOB: <span className="text-[#11123c]">{player.dob}</span>{" "}
+                      <span className="text-[9px] uppercase tracking-wider text-gray-400">(Admin Only)</span>
+                    </p>
+                  )}
                   <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
                     {player.bio}
                   </p>
@@ -633,18 +644,32 @@ export default function PlayersManager({
                   </div>
                 </div>
 
-                {/* Nationality */}
-                <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">
-                    Nationality
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="India"
-                    value={form.nationality}
-                    onChange={(e) => setForm({ ...form, nationality: e.target.value })}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-[#11123c] focus:outline-none focus:ring-2 focus:ring-[#1B4193]"
-                  />
+                {/* Nationality & Date of Birth (Admin Only) */}
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">
+                      Nationality
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="India"
+                      value={form.nationality}
+                      onChange={(e) => setForm({ ...form, nationality: e.target.value })}
+                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-[#11123c] focus:outline-none focus:ring-2 focus:ring-[#1B4193]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">
+                      Date of Birth <span className="text-[10px] font-bold text-amber-600">(Admin Only)</span>
+                    </label>
+                    <input
+                      type="date"
+                      value={form.dob}
+                      onChange={(e) => setForm({ ...form, dob: e.target.value })}
+                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-[#11123c] focus:outline-none focus:ring-2 focus:ring-[#1B4193]"
+                    />
+                    <span className="text-[10px] text-gray-400">Hidden on the live Teams page</span>
+                  </div>
                 </div>
               </div>
 

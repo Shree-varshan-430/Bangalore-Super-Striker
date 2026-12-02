@@ -15,6 +15,7 @@ export interface PlayerRecord {
   position: string;
   bio: string;
   nationality: string;
+  dob?: string;
   image: string;
 }
 
@@ -27,8 +28,13 @@ async function savePlayers(data: PlayerRecord[]) {
 }
 
 export async function GET() {
+  const authed = await isAuthenticated();
   const players = await getPlayers();
-  return NextResponse.json(players, {
+  // Strip Date of Birth for unauthenticated/public requests so DOB stays admin-only
+  const payload = authed
+    ? players
+    : players.map(({ dob: _dob, ...publicFields }) => publicFields);
+  return NextResponse.json(payload, {
     headers: { "Cache-Control": "no-store, max-age=0" },
   });
 }
@@ -41,7 +47,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { name, number, isCaptain, squadTier, category, position, bio, nationality, image } = body;
+    const { name, number, isCaptain, squadTier, category, position, bio, nationality, dob, image } = body;
 
     if (!number || !String(number).trim()) {
       return NextResponse.json({ error: "Jersey number is required" }, { status: 400 });
@@ -75,6 +81,7 @@ export async function POST(request: Request) {
       position: position?.trim() || "Squad Athlete",
       bio: bio?.trim() || "Registered Bangalore Super Strikers FC athlete developing through structured squad training and competitive match circuits.",
       nationality: nationality?.trim() || "India",
+      dob: dob ? String(dob).trim() : "",
       image: image?.trim() || "/assets/imgs/clubs/Player1.jpeg",
     };
 
@@ -96,7 +103,7 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-    const { id, name, number, isCaptain, squadTier, category, position, bio, nationality, image } = body;
+    const { id, name, number, isCaptain, squadTier, category, position, bio, nationality, dob, image } = body;
 
     if (id === undefined || id === null) {
       return NextResponse.json({ error: "Player ID is required" }, { status: 400 });
@@ -135,6 +142,7 @@ export async function PUT(request: Request) {
       position: position?.trim() !== undefined ? position.trim() : existing.position,
       bio: bio?.trim() !== undefined ? bio.trim() : existing.bio,
       nationality: nationality?.trim() || existing.nationality,
+      dob: dob !== undefined ? String(dob).trim() : existing.dob || "",
       image: image?.trim() || existing.image,
     };
 
