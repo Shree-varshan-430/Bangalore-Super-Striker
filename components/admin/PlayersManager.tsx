@@ -503,8 +503,8 @@ export default function PlayersManager({
 
       {/* ================= MODAL: ADD / EDIT PLAYER ================= */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-gray-100 my-8">
+        <div className="fixed inset-0 z-[1000] flex items-start sm:items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-gray-100 my-auto max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-gray-150">
               <div className="flex items-center gap-2">
                 <Shirt className="text-[#1B4193] w-5 h-5" />

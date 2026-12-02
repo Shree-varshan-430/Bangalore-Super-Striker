@@ -629,9 +629,9 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] text-[#11123c] flex flex-col font-sans selection:bg-[#e9d319] selection:text-[#11123c] pt-[135px] sm:pt-[150px] lg:pt-[165px]">
+    <div className="min-h-screen bg-[#F4F6FB] text-[#11123c] flex flex-col font-sans selection:bg-[#e9d319] selection:text-[#11123c] pt-4 sm:pt-6">
       {/* Top Admin Control Strip */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-2 sm:pt-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-2">
         <div className="bg-[#11123c] text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg border border-white/10">
           <div className="flex items-center gap-3.5">
             <div className="relative w-10 h-10 shrink-0 drop-shadow-md">
@@ -680,7 +680,7 @@ export default function AdminDashboardPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full flex-1 flex flex-col lg:flex-row gap-8 items-start">
         
         {/* Left Sidebar Navigation */}
-        <aside className="w-full lg:w-64 shrink-0 bg-white rounded-2xl border border-gray-200 shadow-sm p-3.5 flex flex-col gap-1.5 sticky lg:top-[155px]">
+        <aside className="w-full lg:w-64 shrink-0 bg-white rounded-2xl border border-gray-200 shadow-sm p-3.5 flex flex-col gap-1.5 sticky lg:top-6">
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 px-3 py-2">
             MANAGEMENT MODULES
           </p>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Phone,
@@ -61,6 +62,7 @@ const navItems: NavItem[] = [
 ];
 
 export default function Header() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
@@ -78,6 +80,11 @@ export default function Header() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  // Admin panel uses its own sidebar navigation without the public navbar
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
 
   const openDropdown = (label: string) => {
     if (dropdownTimer.current) clearTimeout(dropdownTimer.current);
