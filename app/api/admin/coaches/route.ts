@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/adminAuth";
-import fs from "fs";
+import { readJsonContent, writeJsonContent } from "@/lib/contentStore";
 import path from "path";
 
 const coachesFilePath = path.join(process.cwd(), "content", "coaches.json");
+const COACHES_STORE_KEY = "coaches";
 
 export interface CoachRecord {
   id: number;
@@ -16,20 +17,15 @@ export interface CoachRecord {
   order: number;
 }
 
-function getCoaches(): CoachRecord[] {
-  try {
-    if (fs.existsSync(coachesFilePath)) {
-      const data: CoachRecord[] = JSON.parse(fs.readFileSync(coachesFilePath, "utf8"));
-      return data.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
-    }
-  } catch (err) {
-    console.error("Error reading coaches file:", err);
-  }
-  return [];
+async function getCoaches(): Promise<CoachRecord[]> {
+  const data = await readJsonContent<CoachRecord[]>(COACHES_STORE_KEY, coachesFilePath, []);
+  return [...data].sort(
+    (a, b) => (Number(a.order) || 999) - (Number(b.order) || 999) || Number(a.id) - Number(b.id)
+  );
 }
 
-function saveCoaches(data: CoachRecord[]) {
-  fs.writeFileSync(coachesFilePath, JSON.stringify(data, null, 2), "utf8");
+async function saveCoaches(data: CoachRecord[]) {
+  await writeJsonContent(COACHES_STORE_KEY, coachesFilePath, data);
 }
 
 function reorderCoaches(
@@ -61,7 +57,7 @@ function getWriteErrorMessage(error: unknown, fallback: string): string {
 }
 
 export async function GET() {
-  const coaches = getCoaches();
+  const coaches = await getCoaches();
   return NextResponse.json(coaches, {
     headers: { "Cache-Control": "no-store, max-age=0" },
   });
@@ -84,7 +80,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Coach role is required" }, { status: 400 });
     }
 
-    const coaches = getCoaches();
+    const coaches = await getCoaches();
     const nextId =
       coaches.length > 0 ? Math.max(...coaches.map((c) => Number(c.id) || 0)) + 1 : 1;
 
@@ -105,7 +101,7 @@ export async function POST(request: Request) {
     };
 
     const updated = reorderCoaches([...coaches, newCoach], nextId, requestedOrder);
-    saveCoaches(updated);
+    await saveCoaches(updated);
 
     const savedCoach = updated.find((c) => c.id === nextId) || newCoach;
     return NextResponse.json({ success: true, coach: savedCoach, coaches: updated });
@@ -132,7 +128,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Coach ID is required" }, { status: 400 });
     }
 
-    const coaches = getCoaches();
+    const coaches = await getCoaches();
     const index = coaches.findIndex((item) => Number(item.id) === Number(id));
 
     if (index === -1) {
@@ -157,7 +153,7 @@ export async function PUT(request: Request) {
     };
 
     const reordered = reorderCoaches(coaches, Number(id), requestedOrder);
-    saveCoaches(reordered);
+    await saveCoaches(reordered);
 
     const savedCoach = reordered.find((c) => Number(c.id) === Number(id)) || coaches[index];
     return NextResponse.json({ success: true, coach: savedCoach, coaches: reordered });
@@ -184,12 +180,12 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Coach ID is required" }, { status: 400 });
     }
 
-    const coaches = getCoaches();
+    const coaches = await getCoaches();
     const filtered = coaches
       .filter((item) => Number(item.id) !== Number(id))
       .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999))
       .map((item, idx) => ({ ...item, order: idx + 1 }));
-    saveCoaches(filtered);
+    await saveCoaches(filtered);
 
     return NextResponse.json({ success: true, message: "Coach profile deleted successfully", coaches: filtered });
   } catch (error) {
