@@ -294,7 +294,7 @@ export default function AdminDashboardPage() {
         fetch("/api/admin/videos"),
         fetch("/api/admin/achievements"),
         fetch("/api/admin/players"),
-        fetch("/api/admin/coaches"),
+        fetch("/api/admin/coaches", { cache: "no-store" }),
         fetch("/api/admin/hero"),
         fetch("/api/admin/popup-ad"),
       ]);

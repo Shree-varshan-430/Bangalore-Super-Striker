@@ -32,9 +32,39 @@ function saveCoaches(data: CoachRecord[]) {
   fs.writeFileSync(coachesFilePath, JSON.stringify(data, null, 2), "utf8");
 }
 
+function reorderCoaches(
+  coaches: CoachRecord[],
+  targetId: number,
+  requestedOrder: number
+): CoachRecord[] {
+  const sorted = [...coaches].sort(
+    (a, b) => (Number(a.order) || 999) - (Number(b.order) || 999) || Number(a.id) - Number(b.id)
+  );
+  const targetIdx = sorted.findIndex((c) => Number(c.id) === Number(targetId));
+  if (targetIdx === -1) {
+    return sorted.map((c, idx) => ({ ...c, order: idx + 1 }));
+  }
+
+  const [target] = sorted.splice(targetIdx, 1);
+  const clampedIndex = Math.max(0, Math.min(sorted.length, Math.round(requestedOrder) - 1));
+  sorted.splice(clampedIndex, 0, target);
+
+  return sorted.map((c, idx) => ({ ...c, order: idx + 1 }));
+}
+
+function getWriteErrorMessage(error: unknown, fallback: string): string {
+  const code = (error as NodeJS.ErrnoException)?.code;
+  if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
+    return "Cannot save changes in a read-only hosting environment. Please update locally and redeploy.";
+  }
+  return fallback;
+}
+
 export async function GET() {
   const coaches = getCoaches();
-  return NextResponse.json(coaches);
+  return NextResponse.json(coaches, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function POST(request: Request) {
@@ -58,6 +88,11 @@ export async function POST(request: Request) {
     const nextId =
       coaches.length > 0 ? Math.max(...coaches.map((c) => Number(c.id) || 0)) + 1 : 1;
 
+    const requestedOrder =
+      order !== undefined && !isNaN(Number(order)) && Number(order) >= 1
+        ? Number(order)
+        : coaches.length + 1;
+
     const newCoach: CoachRecord = {
       id: nextId,
       name: name.trim(),
@@ -66,16 +101,20 @@ export async function POST(request: Request) {
       credential: credential?.trim() || "AIFF Certified Coach",
       image: image?.trim() || "/assets/imgs/coaches/coach-1.png",
       bio: bio?.trim() || "Dedicated BSSFC coaching mentor guiding technical and athletic development for academy athletes.",
-      order: order !== undefined && !isNaN(Number(order)) ? Number(order) : coaches.length + 1,
+      order: requestedOrder,
     };
 
-    const updated = [...coaches, newCoach].sort((a, b) => a.order - b.order);
+    const updated = reorderCoaches([...coaches, newCoach], nextId, requestedOrder);
     saveCoaches(updated);
 
-    return NextResponse.json({ success: true, coach: newCoach });
+    const savedCoach = updated.find((c) => c.id === nextId) || newCoach;
+    return NextResponse.json({ success: true, coach: savedCoach, coaches: updated });
   } catch (error) {
     console.error("Error creating coach:", error);
-    return NextResponse.json({ error: "Failed to create coach profile" }, { status: 500 });
+    return NextResponse.json(
+      { error: getWriteErrorMessage(error, "Failed to create coach profile") },
+      { status: 500 }
+    );
   }
 }
 
@@ -101,6 +140,10 @@ export async function PUT(request: Request) {
     }
 
     const existing = coaches[index];
+    const requestedOrder =
+      order !== undefined && !isNaN(Number(order)) && Number(order) >= 1
+        ? Number(order)
+        : existing.order;
 
     coaches[index] = {
       ...existing,
@@ -110,16 +153,20 @@ export async function PUT(request: Request) {
       credential: credential?.trim() || existing.credential,
       image: image?.trim() || existing.image,
       bio: bio?.trim() || existing.bio,
-      order: order !== undefined && !isNaN(Number(order)) ? Number(order) : existing.order,
+      order: requestedOrder,
     };
 
-    coaches.sort((a, b) => a.order - b.order);
-    saveCoaches(coaches);
+    const reordered = reorderCoaches(coaches, Number(id), requestedOrder);
+    saveCoaches(reordered);
 
-    return NextResponse.json({ success: true, coach: coaches[index] });
+    const savedCoach = reordered.find((c) => Number(c.id) === Number(id)) || coaches[index];
+    return NextResponse.json({ success: true, coach: savedCoach, coaches: reordered });
   } catch (error) {
     console.error("Error updating coach:", error);
-    return NextResponse.json({ error: "Failed to update coach profile" }, { status: 500 });
+    return NextResponse.json(
+      { error: getWriteErrorMessage(error, "Failed to update coach profile") },
+      { status: 500 }
+    );
   }
 }
 
@@ -138,12 +185,18 @@ export async function DELETE(request: Request) {
     }
 
     const coaches = getCoaches();
-    const filtered = coaches.filter((item) => Number(item.id) !== Number(id));
+    const filtered = coaches
+      .filter((item) => Number(item.id) !== Number(id))
+      .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999))
+      .map((item, idx) => ({ ...item, order: idx + 1 }));
     saveCoaches(filtered);
 
-    return NextResponse.json({ success: true, message: "Coach profile deleted successfully" });
+    return NextResponse.json({ success: true, message: "Coach profile deleted successfully", coaches: filtered });
   } catch (error) {
     console.error("Error deleting coach:", error);
-    return NextResponse.json({ error: "Failed to delete coach profile" }, { status: 500 });
+    return NextResponse.json(
+      { error: getWriteErrorMessage(error, "Failed to delete coach profile") },
+      { status: 500 }
+    );
   }
 }

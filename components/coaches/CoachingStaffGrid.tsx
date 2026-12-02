@@ -26,7 +26,7 @@ export default function CoachingStaffGrid({ initialCoaches }: CoachingStaffGridP
   useEffect(() => {
     async function loadFreshCoaches() {
       try {
-        const res = await fetch("/api/admin/coaches");
+        const res = await fetch("/api/admin/coaches", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {

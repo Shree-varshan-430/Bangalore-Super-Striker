@@ -12,6 +12,8 @@ import {
   Award,
   ShieldCheck,
   X,
+  ArrowUp,
+  ArrowDown,
   ArrowUpDown,
   GraduationCap,
 } from "lucide-react";
@@ -43,6 +45,7 @@ export default function CoachesManager({
   const [editingCoach, setEditingCoach] = useState<CoachRecord | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [reorderingId, setReorderingId] = useState<number | null>(null);
 
   const [form, setForm] = useState<{
     name: string;
@@ -126,7 +129,7 @@ export default function CoachesManager({
       const payload = {
         ...form,
         id: editingCoach?.id,
-        order: Number(form.order) || 1,
+        order: Math.max(1, Number(form.order) || 1),
       };
 
       const res = await fetch("/api/admin/coaches", {
@@ -171,7 +174,29 @@ export default function CoachesManager({
     }
   };
 
-  const sortedCoaches = [...coaches].sort((a, b) => (a.order || 0) - (b.order || 0));
+  const handleMoveOrder = async (coach: CoachRecord, targetOrder: number) => {
+    if (targetOrder < 1 || targetOrder > coaches.length) return;
+    setReorderingId(coach.id);
+    try {
+      const res = await fetch("/api/admin/coaches", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: coach.id, order: targetOrder }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to reorder coach");
+      showStatus(`Moved ${coach.name} to position #${targetOrder}`);
+      onRefresh();
+    } catch (err: any) {
+      showStatus(err.message || "Error reordering coach", "error");
+    } finally {
+      setReorderingId(null);
+    }
+  };
+
+  const sortedCoaches = [...coaches].sort(
+    (a, b) => (Number(a.order) || 999) - (Number(b.order) || 999) || Number(a.id) - Number(b.id)
+  );
 
   const filteredCoaches = sortedCoaches.filter((c) => {
     const q = searchQuery.toLowerCase().trim();
@@ -308,9 +333,29 @@ export default function CoachesManager({
 
               {/* Action Buttons */}
               <div className="p-3 bg-gray-50 border-t border-gray-150 flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-gray-400">
-                  Order: #{coach.order || coach.id}
-                </span>
+                <div className="flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-gray-500 mr-1">
+                    #{coach.order || coach.id}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={reorderingId === coach.id || (coach.order || 1) <= 1}
+                    onClick={() => handleMoveOrder(coach, (coach.order || 1) - 1)}
+                    className="p-1 rounded bg-white border border-gray-200 text-gray-600 hover:text-[#1B4193] hover:border-[#1B4193] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    title="Move Up"
+                  >
+                    <ArrowUp size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={reorderingId === coach.id || (coach.order || coaches.length) >= coaches.length}
+                    onClick={() => handleMoveOrder(coach, (coach.order || 1) + 1)}
+                    className="p-1 rounded bg-white border border-gray-200 text-gray-600 hover:text-[#1B4193] hover:border-[#1B4193] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    title="Move Down"
+                  >
+                    <ArrowDown size={12} />
+                  </button>
+                </div>
 
                 <div className="flex items-center gap-1.5">
                   <button
@@ -336,8 +381,8 @@ export default function CoachesManager({
 
       {/* ================= MODAL: ADD / EDIT COACH ================= */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-gray-100 my-8">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-gray-100 my-auto max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-gray-150">
               <div className="flex items-center gap-2">
                 <GraduationCap className="text-[#1B4193] w-5 h-5" />
@@ -380,8 +425,13 @@ export default function CoachesManager({
                     min={1}
                     max={99}
                     required
-                    value={form.order}
-                    onChange={(e) => setForm({ ...form, order: Number(e.target.value) })}
+                    value={form.order || ""}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        order: e.target.value === "" ? 0 : Math.max(1, Number(e.target.value)),
+                      })
+                    }
                     className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#11123c] focus:outline-none focus:ring-2 focus:ring-[#1B4193]"
                   />
                   <span className="text-[10px] text-gray-400">1 = Top of list</span>
