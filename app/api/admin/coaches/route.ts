@@ -19,9 +19,15 @@ export interface CoachRecord {
 
 async function getCoaches(): Promise<CoachRecord[]> {
   const data = await readJsonContent<CoachRecord[]>(COACHES_STORE_KEY, coachesFilePath, []);
-  return [...data].sort(
-    (a, b) => (Number(a.order) || 999) - (Number(b.order) || 999) || Number(a.id) - Number(b.id)
-  );
+  return data
+    .map((coach) =>
+      coach.image === "/api/uploads/1796211809909-cOACH_4.png"
+        ? { ...coach, image: "/assets/imgs/coaches/miruthika-v2.png" }
+        : coach
+    )
+    .sort(
+      (a, b) => (Number(a.order) || 999) - (Number(b.order) || 999) || Number(a.id) - Number(b.id)
+    );
 }
 
 async function saveCoaches(data: CoachRecord[]) {
